@@ -1,26 +1,60 @@
 @import "tailwindcss";
 
+/* Brand colours: bg and ink are from the logo; the rest are derived from them. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #e7e7e7;
+  --surface: #f1f0ef;
+  --ink: #554a46;
+  --muted: #6b625e; /* ink at 85% on bg: keeps 4.5:1 text contrast on bg and surface */
+  --accent: var(--muted); /* the brand has one ink; set a separate accent here if one is supplied */
+  --border: #c3c0bf; /* ink at 25% on bg */
 }
 
+/* Fonts are loaded in app/layout.tsx */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+  /* Fraunces Black on the soft axis: the closest web match to the logo's Cooper Black */
+  --font-display--font-variation-settings: "SOFT" 100, "wght" 900;
+  --font-label: var(--font-sublabel);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* From lenis/dist/lenis.css (not exported by the package); its iframe rule is left out so the map stays usable. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+/* Start states for app/motion.tsx, so animated content never flashes in its final state before JS runs.
+   data-motion is set by the inline script in app/layout.tsx and removed if motion fails to start. */
+[data-motion] [data-reveal] {
+  visibility: hidden;
+}
+[data-motion] [data-curtain] {
+  clip-path: inset(12% 0% 12% 0%);
+}
+
+/* Underline that draws in from the left on hover and keyboard focus */
+@utility link-draw {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+  background-origin: content-box; /* keeps the line under the text when the link has tap-target padding */
+  transition: background-size 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  &:hover,
+  &:focus-visible {
+    background-size: 100% 1px;
+  }
 }

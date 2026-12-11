@@ -1,0 +1,26 @@
+"use client";
+
+import { useEffect } from "react";
+import { business } from "./content";
+
+export default function Error({ error, retry }: { error: unknown; retry: () => void }) {
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
+
+  return (
+    <div role="alert" className="mx-auto max-w-6xl px-6 py-24">
+      <h1 className="font-display text-4xl">Something went wrong</h1>
+      <p className="mt-4 max-w-md text-muted">
+        Sorry, this page didn&rsquo;t load properly. Please try again, or email us at{" "}
+        <a href={`mailto:${business.email}`} className="text-ink underline underline-offset-4">
+          {business.email}
+        </a>
+        .
+      </p>
+      <button type="button" onClick={retry} className="mt-8 border border-ink px-5 py-2.5 hover:bg-ink hover:text-bg">
+        Try again
+      </button>
+    </div>
+  );
+}
