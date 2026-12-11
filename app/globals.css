@@ -50,11 +50,11 @@ html.lenis body {
 
 /* Underline that draws in from the left on hover and keyboard focus */
 @utility link-draw {
-  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 var(--draw, 1px);
   background-origin: content-box; /* keeps the line under the text when the link has tap-target padding */
   transition: background-size 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   &:hover,
   &:focus-visible {
-    background-size: 100% 1px;
+    background-size: 100% var(--draw, 1px);
   }
 }

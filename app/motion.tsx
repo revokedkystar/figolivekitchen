@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
@@ -24,11 +23,11 @@ const safely = (setup: () => void | (() => void)) => () => {
   }
 };
 
-// Drives every data-* motion hook on the page. gsap.matchMedia is a gsap.context scoped to the
-// motion-OK query, so everything reverts on unmount, route change, or a switch to reduced motion.
-export function Motion() {
-  const pathname = usePathname();
+// gsap.matchMedia is a gsap.context scoped to the motion-OK query, so everything below reverts on
+// unmount or when the visitor switches to reduced motion.
 
+// Site-wide smooth scrolling; lives in the layout because it never touches page markup.
+export function SmoothScroll() {
   useEffect(() => {
     const mm = gsap.matchMedia();
     mm.add(motionOK, safely(() => {
@@ -47,6 +46,13 @@ export function Motion() {
     return () => mm.revert();
   }, []);
 
+  return null;
+}
+
+// Drives every data-* motion hook on the page. Render it inside the page it animates, never the
+// layout: its effect then runs only after that page has hydrated, so it can't mutate server HTML
+// before React checks it (which caused hydration mismatch errors).
+export function Motion() {
   useEffect(() => {
     clearTimeout((window as Window & { motionFailsafe?: number }).motionFailsafe);
     const mm = gsap.matchMedia();
@@ -154,7 +160,7 @@ export function Motion() {
       return () => cleanups.forEach((cleanup) => cleanup());
     }));
     return () => mm.revert();
-  }, [pathname]);
+  }, []);
 
   return null;
 }

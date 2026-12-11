@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Fraunces, Geist, Patrick_Hand } from "next/font/google";
 import { business } from "./content";
-import { Motion } from "./motion";
+import { SmoothScroll } from "./motion";
 import "./globals.css";
 
 const body = Geist({ variable: "--font-body", subsets: ["latin"] });
@@ -79,9 +79,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <header className="border-b border-border">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-5">
             <Brand className="text-3xl" />
-            <nav aria-label="Main" className="flex flex-wrap gap-x-5 text-sm text-muted">
+            <nav aria-label="Main" className="flex w-full flex-wrap justify-between gap-x-4 sm:w-auto sm:gap-x-8">
               {nav.map(([label, href]) => (
-                <a key={href} href={href} className="link-draw py-3 hover:text-ink">
+                <a key={href} href={href} className="link-draw py-3 font-display text-sm [--draw:2px] sm:text-base">
                   {label}
                 </a>
               ))}
@@ -90,7 +90,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </header>
 
         <main className="flex-1">{children}</main>
-        <Motion />
+        <SmoothScroll />
 
         <footer className="border-t border-border bg-surface">
           <div className="mx-auto grid max-w-6xl gap-8 px-6 py-12 text-sm text-muted sm:grid-cols-3">

@@ -22,7 +22,7 @@ export function MapEmbed({ query }: { query: string }) {
       <button
         type="button"
         onClick={() => setShow(true)}
-        className="border border-ink px-4 py-2 text-ink hover:bg-ink hover:text-bg"
+        className="rounded-lg border border-ink px-7 py-3.5 font-display text-ink hover:bg-ink hover:text-bg"
       >
         Load map
       </button>

@@ -12,6 +12,7 @@ import {
   reviews,
 } from "./content";
 import { MapEmbed } from "./map-embed";
+import { Motion } from "./motion";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -77,7 +78,7 @@ function Marquee() {
         data-marquee-toggle
         aria-pressed="false"
         hidden
-        className="absolute top-2 right-4 border border-ink bg-bg px-3 py-1.5 font-label text-sm uppercase tracking-[0.12em] aria-pressed:bg-ink aria-pressed:text-bg"
+        className="absolute top-2 right-4 rounded-md border border-ink bg-bg px-3 py-1.5 font-label text-sm uppercase tracking-[0.12em] aria-pressed:bg-ink aria-pressed:text-bg"
       >
         Pause scrolling text
       </button>
@@ -112,7 +113,7 @@ function Section({
 }
 
 const ease = "transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]";
-const buttonOutline = `inline-block border border-ink px-5 py-2.5 hover:bg-ink hover:text-bg ${ease}`;
+const buttonOutline = `inline-block rounded-lg border border-ink px-7 py-3.5 font-display hover:bg-ink hover:text-bg ${ease}`;
 
 export default function Home() {
   return (
@@ -129,12 +130,12 @@ export default function Home() {
             Coffee, fresh food and tapas nights in Dartington
           </h1>
           <p className="max-w-md text-lg text-muted">
-            Fig &amp; Olive Kitchen is an independent café and deli run by Mark and Tessa Baines. Come in for
-            barista coffee, breakfast or lunch, or pick up a fresh sandwich, salad or local tray-bake to go. On
+            Welcome to Fig & Olive Kitchen! This is an independent café and deli run by Mark and Tess, new to the Dartington area. Come in for
+            barista coffee, breakfast or lunch, or pick up a fresh sandwich, salad or local tray-bake to go. *On
             selected evenings, we serve tapas.
           </p>
           <div className="flex flex-wrap gap-4">
-            <a href="#menu" className={`inline-block bg-ink px-5 py-2.5 text-bg hover:bg-accent ${ease}`}>
+            <a href="#menu" className={`inline-block rounded-lg bg-ink px-7 py-3.5 font-display text-bg hover:bg-accent ${ease}`}>
               View the menu gallery
             </a>
             <a href="#visit" className={buttonOutline}>
@@ -243,7 +244,7 @@ export default function Home() {
                       {l.name}
                     </a>
                   ) : (
-                    <span className="inline-block border border-dashed border-border px-5 py-2.5 text-muted">
+                    <span className="inline-block rounded-lg border border-dashed border-border px-7 py-3.5 text-muted">
                       {l.name} [PLACEHOLDER - LINK]
                     </span>
                   )}
@@ -299,6 +300,7 @@ export default function Home() {
           <MapEmbed query={mapsQuery} />
         </div>
       </Section>
+      <Motion />
     </>
   );
 }

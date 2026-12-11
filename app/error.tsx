@@ -18,7 +18,7 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
         </a>
         .
       </p>
-      <button type="button" onClick={retry} className="mt-8 border border-ink px-5 py-2.5 hover:bg-ink hover:text-bg">
+      <button type="button" onClick={retry} className="mt-8 rounded-lg border border-ink px-7 py-3.5 font-display hover:bg-ink hover:text-bg">
         Try again
       </button>
     </div>
