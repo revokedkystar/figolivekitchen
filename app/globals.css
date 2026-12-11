@@ -3,7 +3,7 @@
 /* Brand colours: bg and ink are from the logo; the rest are derived from them. */
 :root {
   --bg: #e7e7e7;
-  --surface: #f1f0ef;
+  --surface: var(--bg); /* one background colour site-wide; set a separate shade here to bring back contrasting bands */
   --ink: #554a46;
   --muted: #6b625e; /* ink at 85% on bg: keeps 4.5:1 text contrast on bg and surface */
   --accent: var(--muted); /* the brand has one ink; set a separate accent here if one is supplied */
@@ -25,9 +25,21 @@
   --font-label: var(--font-sublabel);
 }
 
-body {
-  background: var(--bg);
-  color: var(--ink);
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    overflow-x: clip;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
 }
 
 /* From lenis/dist/lenis.css (not exported by the package); its iframe rule is left out so the map stays usable. */

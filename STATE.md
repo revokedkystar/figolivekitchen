@@ -1,0 +1,134 @@
+# Project State — Next.js Build
+
+## Contracts & Interfaces
+Baseline mapped 2026-12-11. Stack: Next.js 16.5.1 (App Router, `cacheComponents`, `partialPrefetching`), React 19.3.1, Tailwind v4, GSAP 3.15 + Lenis 1.3. No `src/`; `components/`, `lib/` and `types/` do not exist yet — everything lives in `app/`.
+
+### Routes
+| Route | File | Kind | Metadata |
+|---|---|---|---|
+| `/` (layout) | `app/layout.tsx` | Server | static `metadata`: `title.default` + `title.template` (`"%s \| Fig & Olive Kitchen, Dartington"`), description, keywords, OpenGraph (`en_GB`, `website`, siteName). No `metadataBase`. |
+| `/` | `app/page.tsx` | Server | `metadata = { alternates: { canonical: "/" } }`; title/OG inherited from layout; emits `CafeOrCoffeeShop` JSON-LD |
+| `/legal` | `app/legal/page.tsx` | Server | `title: "Privacy, Terms & Cookies"` (templated), description, canonical `/legal`, full OpenGraph with `url: "/legal"` |
+
+Metadata rules for new routes:
+- Set a short `title` string; the layout template appends the site name. Use `title.absolute` to opt out.
+- Set `alternates.canonical` per page, not in the layout (the layout value would leak to every child).
+- `openGraph` from a page replaces the layout's object (no deep merge): repeat `type`, `locale: "en_GB"`, `siteName: business.name`.
+| error boundary | `app/error.tsx` | Client | — |
+
+- Homepage section anchors: `#menu`, `#about`, `#themed-nights`, `#reviews`, `#visit` (nav array in `app/layout.tsx`).
+- Legal anchors: `#privacy`, `#terms`, `#cookies` (linked from footer).
+- No custom Route Handlers. Homepage includes an enquiry form backed by a Server Action; the rest of the site remains statically rendered.
+
+### Content contract — `app/content.ts` (single source of all client-editable copy)
+Values containing `[PLACEHOLDER ...]` are unconfirmed and must not be invented.
+```ts
+business: { name, owners, street, locality, region, postcode, email, instagram: string }
+mapsQuery: string            // URL-encoded name + address
+directionsUrl: string        // Google Maps search URL
+photos: { hero: string | null; about: string | null }   // paths under /public
+hours: { days: string; time: string }[]
+type MenuItem = { name: string; price: string }          // only exported type
+menu: { id: string; title: string; blurb: string; image: string | null; items: MenuItem[] }[]
+reviewLinks: { name: string; url: string | null }[]      // null renders as placeholder
+events: { title: string; date: string; details: string }[]
+reviews: { quote: string; author: string; source: string }[]  // real reviews only, no star ratings
+marquee: string[]
+```
+Shapes are inline types; if they become shared across files, lift them into root `types/`.
+
+### Components (all colocated in `app/`)
+| Export | File | Kind | Props |
+|---|---|---|---|
+| `RootLayout` (default) | `app/layout.tsx` | Server | `LayoutProps<"/">` |
+| `Brand` (internal) | `app/layout.tsx` | Server | `{ className: string }` — em-based logo lockup |
+| `Home` (default) | `app/page.tsx` | Server | — |
+| `Photo` (internal) | `app/page.tsx` | Server | `{ src: string \| null; alt: string; className: string; parallax?: boolean }` |
+| `Marquee` (internal) | `app/page.tsx` | Server | — |
+| `Section` (internal) | `app/page.tsx` | Server | `{ id: string; eyebrow: string; title: string; className?: string; children: React.ReactNode }` |
+| `Legal` (default) | `app/legal/page.tsx` | Server | — |
+| `MapEmbed` | `app/map-embed.tsx` | Server | `{ query: string }` — Google Maps iframe (CSP `frame-src` allows google.com) |
+| `ContactForm` | `app/contact-form.tsx` | Client | `{ email: string }` — enquiry form with pending/error/success states |
+| `SmoothScroll` | `app/motion.tsx` | Client | — mounted in layout (Lenis) |
+| `Motion` | `app/motion.tsx` | Client | — mounted at end of `Home` (GSAP) |
+| `Error` (default) | `app/error.tsx` | Client | `{ error: unknown; retry: () => void }` |
+
+### Motion contract (`app/motion.tsx` + `app/globals.css`)
+- Inline bootstrap in layout sets `html[data-motion]` only when `prefers-reduced-motion: no-preference`; 4 s failsafe (`window.motionFailsafe`) removes it if motion never starts.
+- Opt-in element hooks: `data-reveal` (fade/split in), `data-curtain` (clip-path reveal), `data-parallax` (inside a `data-curtain` frame), `data-marquee` + sibling `data-marquee-toggle` button (pause control).
+- Start states live in `globals.css` under `[data-motion] ...`; adding a new hook needs both a CSS start state and a handler in `Motion`.
+- Motion is decoration: setup errors are caught and the page renders unanimated.
+
+### Design tokens — `app/globals.css`
+| CSS var | Tailwind | Value |
+|---|---|---|
+| `--bg` | `bg-bg` etc. | `#e7e7e7` (logo) |
+| `--surface` | `*-surface` | `var(--bg)` — one background site-wide |
+| `--ink` | `*-ink` | `#554a46` (logo) |
+| `--muted` | `*-muted` | `#6b625e` — 4.5:1 on bg |
+| `--accent` | `*-accent` | `var(--muted)` — no separate accent supplied |
+| `--border` | `*-border` | `#c3c0bf` |
+
+Fonts (`next/font/google`, loaded in `app/layout.tsx`):
+- `font-sans` → `--font-body` → Geist
+- `font-display` → `--font-heading` → Fraunces, `SOFT 100, wght 900` (Cooper Black stand-in)
+- `font-label` → `--font-sublabel` → Patrick Hand
+
+Utilities / shared classes:
+- `link-draw` (`@utility`) — underline draws on hover/focus; thickness via `--draw` (default `1px`).
+- `zoom` (string const in `app/page.tsx`) — group-hover image scale, motion-safe only.
+- Buttons: rounded-lg, `font-display`, `px-7 py-3.5`; solid = `bg-ink text-bg hover:bg-accent`, outline = `buttonOutline` const in `app/page.tsx`.
+- Ease used site-wide: `cubic-bezier(0.16, 1, 0.3, 1)`, 600 ms.
+- Tap targets ≥ 24px (nav/footer links use `py-1.5` padding).
+
+### Config contracts — `next.config.ts`
+- Static CSP (no nonces, keeps pages prerendered): `script-src 'self' 'unsafe-inline'`, `img-src 'self' blob: data:`, `font-src 'self'`, `frame-src` Google Maps only. Any new third-party script, image host or iframe needs a CSP update.
+- Headers: HSTS, `X-Frame-Options: DENY`, `nosniff`, `strict-origin-when-cross-origin`; `poweredByHeader: false`.
+
+### Scripts
+`npm run dev | build | start | lint | typecheck` (`typecheck` = `next typegen && tsc --noEmit`).
+
+### Form / mutation contracts
+- Public enquiry form is rendered by `app/contact-form.tsx` and calls the Server Action in `lib/actions.ts` using `useActionState`. It returns only an idle/error/success status and message.
+- `lib/contact.ts` validates plain text `name` (2–100 chars), `email` (max 254 chars and syntax check), and `message` (10–5000 chars); rejects non-string values/control characters and trims inputs. The `website` honeypot is silently discarded when populated. Next.js Server Actions provide same-origin/CSRF checks and body-size limit.
+- Successful delivery uses the Resend email API, with recipient, sender and API key only from server environment: `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`, `RESEND_API_KEY`. Configure these before launch; missing configuration or provider failure returns a visible error and direct-email fallback. No credentials are stored in the repository.
+
+## In Progress
+- (none)
+
+## Completed
+- Repository initialised with Next.js App Router, `AGENTS.md`, and `CLAUDE.md`.
+- Enquiry form added to the homepage: server validation and honeypot in `lib/`, Resend API delivery from server-only environment configuration, and accessible pending/error/success feedback in `app/contact-form.tsx`. Verified with lint/build and repo-wide Codex review.
+- Baseline contracts mapped into `STATE.md` (Contracts & Interfaces): routes, `app/content.ts` data shapes, component props, motion hooks, design tokens, CSP. Only `STATE.md` edited.
+- Metadata pass (claude): title template in `app/layout.tsx`; canonical `/` in `app/page.tsx`; canonical, templated title and full OpenGraph in `app/legal/page.tsx`. No `'use client'` removed: only `app/motion.tsx` (`useEffect`) and `app/error.tsx` (error boundaries must be client) use it, and both need it. Verified: `npm run lint` exit 0, `npm run build` exit 0 (`/`, `/legal` static); prerendered `<title>`, `rel=canonical` and `og:*` checked in `.next/server/app/{index,legal}.html`.
+- Mobile overflow, `focus-visible`, and accessible link/button labels pass (`app/globals.css`, `app/page.tsx`, `app/error.tsx`, `app/legal/page.tsx`; `app/layout.tsx` and form handlers untouched):
+  - `app/globals.css`: wrapped base styles in `@layer base`, added `overflow-x: clip` on `body`, and added site-wide `2px solid var(--ink)` `:focus-visible` outline (`outline-offset: 2px`) covering all links/buttons including header and footer elements inside `app/layout.tsx`.
+  - `app/page.tsx`: added `min-w-0` to grid/flex containers, `flex-wrap` + `break-words` + `shrink-0` on menu item rows and opening hours rows, `max-w-full break-words` on contact links, `max-w-[calc(100%-2rem)]` on the marquee pause button, explicit `focus-visible` outline utilities (`focusRing`), and descriptive `aria-label` attributes (preserving visible link text) on external/email CTAs (`Instagram`, `Email us`, `reviewLinks`, `Get directions`, contact email/Instagram).
+  - `app/error.tsx` & `app/legal/page.tsx`: added explicit `focus-visible` outline utilities, `break-words` on email links, and `aria-label` on email links.
+
+## Blockers & Notes
+- Enquiry form launch requirement: configure `RESEND_API_KEY`, `CONTACT_FROM_EMAIL` (verified sender), and `CONTACT_TO_EMAIL` in the deployment environment. Until configured, the form correctly shows an error and directs visitors to email.
+- Enquiry form verification: `npm run lint` and `npm run build` passed. The first sandboxed build attempt was denied permission to start Turbopack's CSS worker; the approved elevated rerun passed. Repo-wide `codex review --uncommitted` found that an omitted honeypot was treated as success; fixed so only a populated honeypot is discarded. Final review results are logged below.
+- Repo-wide `/review` final result: resolved the enquiry action finding (missing honeypot no longer returns false success). One existing P2 remains in `app/map-embed.tsx`: the uncommitted map change loads Google automatically and shares visitor request data without a click, unlike the prior click-to-load behavior. Review also notes privacy notice alignment; left the map behavior unchanged because it is outside the claimed enquiry-form scope.
+- Next.js environment friction: the initial sandboxed production build failed when Turbopack attempted to start its CSS worker (`Operation not permitted` while binding to a port). The same build succeeded with the approved elevated rerun. No application issue remained.
+- Mobile/layout review (375px, static inspection): no definite horizontal overflow found in the current markup. Main sections use 24px side padding (327px content width); grids collapse to one column below `sm`/`md`, the header nav wraps, and action links use `flex-wrap`. Verify in a browser at 375px when visual runtime review is available. The review list only becomes three columns at `md`.
+- Mobile menu item rows have explicit wrapping and keep prices unshrunk (`app/page.tsx`, menu item list).
+- `next/image` review: the only component use is `Image` with `fill` and a responsive `sizes` value (`app/page.tsx:40–47`). This is the fill layout, so explicit `width`/`height` props are not applicable; each parent receives an aspect ratio at call sites. No missing dimensions found.
+- Visible placeholder copy/data remains in the homepage: photo stand-ins, empty menu item/price state, story, review links and QR code (`app/page.tsx:48–50, 167–168, 184–185, 247–255`); the content data has unconfirmed opening hours, event date/details and reviews (`app/content.ts:22–25, 75–87`). Legal page contains draft legal text/date and conditional business/notice placeholders (`app/legal/page.tsx:18–20, 63, 73`). These are visible launch blockers where rendered.
+- Repository structure: no `components/` directory exists; inspected all TSX files under `app/`. No TSX files edited.
+- Path convention: `MULTIAGENT.md` refers to `src/app/` and `src/types/`; the repo uses root-level `app/` (per `CLAUDE.md`). Read `src/` paths as `app/` and `types/`. `lib/` and `types/` do not exist yet either.
+- Uncommitted changes present at baseline mapping (not from the mapping pass): `app/favicon.ico` deleted; `app/globals.css`, `app/legal/page.tsx`, `app/map-embed.tsx`, `app/page.tsx`, `next.config.ts` modified.
+- `public/` holds only create-next-app SVGs; no photography yet (`photos` and `menu[].image` are `null`).
+- **Next.js audit (`npm run lint`, `npm run build`, `app/`, `lib/`):**
+  - `npm run lint` (`eslint`) and `npm run build` (`next build`, Next.js 16.5.1 Turbopack, static routes `/`, `/_not-found`, `/legal`) both exited `0`.
+  - Audited `app/` and `lib/`.
+  - **Unnecessary `'use client'` directives:** None. Only `app/error.tsx` (required for Next.js error boundaries; uses `useEffect` and `retry`) and `app/motion.tsx` (required for GSAP/Lenis DOM effects and `prefers-reduced-motion` listeners, returning `null`) carry `"use client";`.
+  - **Unawaited `params` / `searchParams`:** None. No dynamic routes, Route Handlers, or `params`/`searchParams` props are used (`app/layout.tsx` uses `LayoutProps<"/">`; `app/page.tsx` and `app/legal/page.tsx` take no props).
+  - **Form validation:** The enquiry form now uses server-side validation in `lib/contact.ts`; the action and UX are described under Form / mutation contracts.
+- **Prioritised fix list (Audit 2026-12-11):**
+  - **P0 (Critical / Build or App Router bugs):** None — `npm run lint`, `npm run build`, and all three App Router audit checks pass with zero issues.
+  - **P1 (Launch blockers — unconfirmed placeholders):** Replace `[PLACEHOLDER ...]` entries and `null` photo/link values across `app/content.ts` (`photos`, `hours`, `menu` items/images, `reviewLinks`, `events`, `reviews`), `app/page.tsx` (`jsonLd` `url`/`telephone`/`image`/`openingHoursSpecification`, About copy, review QR slot), and `app/legal/page.tsx` (review notice, date, trading entity details) once real photography/copy is supplied.
+  - **P2 (Responsive polish / future-proofing):** Add explicit wrapping/shrink rules to menu item rows (`app/page.tsx:160–163`) before real menu items are populated so long names do not crowd prices on `375px` viewports, and verify layout in browser at `375px` and `1280px`.
+  - **P3 (Housekeeping):** Clean up unused starter SVGs in `public/` once real photography is added, and reconcile `MULTIAGENT.md` `src/` path references with the root `app/` convention in `CLAUDE.md`.
+- Open: no `metadataBase`, because the live domain is not confirmed. Canonical and `og:url` render as relative paths (`/`, `/legal`). Set `metadataBase: new URL("https://<domain>")` in `app/layout.tsx` once known; add `openGraph.images` at the same time (no images exist yet).
+- Header/footer follow-up (`app/layout.tsx`): `<header>` and `<footer>` JSX live inside `app/layout.tsx` (not extracted into `components/` and untouched per constraint). Global `:focus-visible` outlines in `app/globals.css` cover header/footer links, but the footer `Instagram` external link (`app/layout.tsx`, `target="_blank"`) still lacks an `aria-label` noting `(opens in a new tab)` until `app/layout.tsx` is updated by its owner.

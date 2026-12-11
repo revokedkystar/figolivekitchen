@@ -1,13 +1,30 @@
 import type { Metadata } from "next";
 import { business } from "../content";
 
+const description =
+  "Privacy policy, terms and conditions and cookie notice for Fig & Olive Kitchen at The Cider Press Centre, Dartington.";
+
+// openGraph replaces the layout's object rather than merging, so the shared fields are repeated here.
 export const metadata: Metadata = {
-  title: "Privacy, Terms & Cookies | Fig & Olive Kitchen, Dartington",
-  description: "Privacy policy, terms and conditions and cookie notice for Fig & Olive Kitchen at The Cider Press Centre, Dartington.",
+  title: "Privacy, Terms & Cookies",
+  description,
+  alternates: { canonical: "/legal" },
+  openGraph: {
+    title: "Privacy, Terms & Cookies | Fig & Olive Kitchen",
+    description,
+    url: "/legal",
+    type: "website",
+    locale: "en_GB",
+    siteName: business.name,
+  },
 };
 
 const email = (
-  <a href={`mailto:${business.email}`} className="text-ink underline underline-offset-4">
+  <a
+    href={`mailto:${business.email}`}
+    aria-label={`Email ${business.name} at ${business.email}`}
+    className="break-words text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+  >
     {business.email}
   </a>
 );
@@ -34,8 +51,8 @@ export default function Legal() {
         </p>
         <h3>Third parties</h3>
         <p>
-          If you choose to load the map, Google receives your IP address and may set cookies under its own privacy
-          policy. Links to Instagram, Facebook, Google and Trustpilot take you to sites with their own policies.
+          Our home page shows an embedded Google map. When it loads, Google receives your IP address and may set
+          cookies under its own privacy policy. Links to Instagram, Facebook, Google and Trustpilot take you to sites with their own policies.
         </p>
         <h3>Your rights</h3>
         <p>
@@ -67,8 +84,8 @@ export default function Legal() {
         <h2>Cookie notice</h2>
         <p>This website does not set any cookies of its own and does not use analytics or advertising trackers.</p>
         <p>
-          The map on our home page only loads if you click &ldquo;Load map&rdquo;. Once loaded, Google may set
-          cookies as described in its privacy policy.
+          The Google map on our home page loads automatically, and Google may set cookies as described in its
+          privacy policy.
         </p>
         <p>[PLACEHOLDER - UPDATE THIS NOTICE IF ANALYTICS, BOOKINGS OR SOCIAL EMBEDS ARE ADDED]</p>
         <p>Questions: {email}</p>

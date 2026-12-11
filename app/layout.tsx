@@ -18,7 +18,11 @@ const description =
   "Independent café at The Cider Press Centre, Dartington, near Totnes. Barista coffee, breakfast, lunch, local cakes and themed nights.";
 
 export const metadata: Metadata = {
-  title: "Fig & Olive Kitchen | Café at The Cider Press Centre, Dartington",
+  // shortcut: no metadataBase until the live domain is confirmed, so canonical/og:url stay relative; set it then.
+  title: {
+    default: "Fig & Olive Kitchen | Café at The Cider Press Centre, Dartington",
+    template: "%s | Fig & Olive Kitchen, Dartington",
+  },
   description,
   keywords: ["café Dartington", "Cider Press Centre café", "coffee Totnes", "themed nights Dartington", "South Devon café"],
   openGraph: {

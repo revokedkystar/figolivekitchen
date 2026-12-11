@@ -10,7 +10,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
   "font-src 'self'",
-  "frame-src https://www.google.com https://maps.google.com", // click-to-load map in app/map-embed.tsx
+  "frame-src https://www.google.com https://maps.google.com", // Google map embed in app/map-embed.tsx
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
