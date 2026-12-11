@@ -19,7 +19,7 @@ const jsonLd = {
   "@type": "CafeOrCoffeeShop",
   name: business.name,
   description:
-    "Independent café and deli kitchen at The Cider Press Centre, Dartington. Barista coffee, breakfast, lunch, deli food, local cakes and tapas nights.",
+    "Independent café at The Cider Press Centre, Dartington. Barista coffee, breakfast, lunch, local cakes and themed nights.",
   email: business.email,
   sameAs: [business.instagram],
   hasMap: directionsUrl,
@@ -127,12 +127,11 @@ export default function Home() {
         <div className="space-y-6">
           <p className="font-label text-lg uppercase tracking-[0.12em] text-accent">The Cider Press Centre, Dartington</p>
           <h1 data-reveal className="font-display text-4xl leading-tight md:text-5xl lg:text-6xl">
-            Coffee, fresh food and tapas nights in Dartington
+            Coffee, fresh food and themed nights in Dartington
           </h1>
           <p className="max-w-md text-lg text-muted">
-            Welcome to Fig & Olive Kitchen! This is an independent café and deli run by Mark and Tess, new to the Dartington area. Come in for
-            barista coffee, breakfast or lunch, or pick up a fresh sandwich, salad or local tray-bake to go. *On
-            selected evenings, we serve tapas.
+            Welcome to Fig & Olive Kitchen! This is an independent café run by Mark and Tess, new to the Dartington area. Come in for
+            barista coffee, breakfast, lunch or a slice of local cake. *On selected evenings, we host themed nights.
           </p>
           <div className="flex flex-wrap gap-4">
             <a href="#menu" className={`inline-block rounded-lg bg-ink px-7 py-3.5 font-display text-bg hover:bg-accent ${ease}`}>
@@ -148,7 +147,7 @@ export default function Home() {
 
       <Marquee />
 
-      <Section id="menu" eyebrow="Menu gallery" title="Coffee, food and deli">
+      <Section id="menu" eyebrow="Menu gallery" title="Coffee, food and cakes">
         <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {menu.map((c) => (
             <li key={c.id} className="group space-y-3">
@@ -178,7 +177,7 @@ export default function Home() {
           <Photo src={photos.about} alt="Mark and Tessa Baines" className="aspect-[4/3]" parallax />
           <div data-scrub-text className="space-y-4 text-lg text-muted">
             <p>
-              Fig &amp; Olive Kitchen is Mark and Tessa&rsquo;s café and deli at Unit 7, The Cider Press Centre,
+              Fig &amp; Olive Kitchen is Mark and Tessa&rsquo;s café at The Cider Press Centre,
               Shinners Bridge, Dartington.
             </p>
             <p>
@@ -189,18 +188,18 @@ export default function Home() {
         </div>
       </Section>
 
-      <Section id="tapas" eyebrow="Evenings" title="Tapas nights and events" className="bg-surface">
+      <Section id="themed-nights" eyebrow="Evenings" title="Themed nights and events" className="bg-surface">
         <div className="grid gap-10 md:grid-cols-2">
           <div className="space-y-6 text-lg text-muted">
             <p>
-              On selected evenings the kitchen turns to small plates for sharing. Follow us on Instagram for dates,
-              or email us to ask about the next one.
+              On selected evenings we host themed nights. Follow us on Instagram for dates, or email us to ask about
+              the next one.
             </p>
             <div className="flex flex-wrap gap-4 text-base text-ink">
               <a href={business.instagram} target="_blank" rel="noopener" className={buttonOutline}>
                 Instagram
               </a>
-              <a href={`mailto:${business.email}?subject=Tapas%20night`} className={buttonOutline}>
+              <a href={`mailto:${business.email}?subject=Themed%20night`} className={buttonOutline}>
                 Email us
               </a>
             </div>

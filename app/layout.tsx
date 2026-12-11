@@ -15,12 +15,12 @@ const sublabel = Patrick_Hand({
 });
 
 const description =
-  "Independent café and deli kitchen at The Cider Press Centre, Dartington, near Totnes. Barista coffee, breakfast, lunch, fresh deli food, local cakes and tapas nights.";
+  "Independent café at The Cider Press Centre, Dartington, near Totnes. Barista coffee, breakfast, lunch, local cakes and themed nights.";
 
 export const metadata: Metadata = {
-  title: "Fig & Olive Kitchen | Café & Deli at The Cider Press Centre, Dartington",
+  title: "Fig & Olive Kitchen | Café at The Cider Press Centre, Dartington",
   description,
-  keywords: ["café Dartington", "Cider Press Centre café", "coffee Totnes", "deli Dartington", "tapas Dartington", "South Devon café"],
+  keywords: ["café Dartington", "Cider Press Centre café", "coffee Totnes", "themed nights Dartington", "South Devon café"],
   openGraph: {
     title: "Fig & Olive Kitchen, Dartington",
     description,
@@ -39,7 +39,7 @@ const motionBootstrap = `if (matchMedia("(prefers-reduced-motion: no-preference)
 const nav = [
   ["Menu", "/#menu"],
   ["About", "/#about"],
-  ["Tapas", "/#tapas"],
+  ["Themed nights", "/#themed-nights"],
   ["Reviews", "/#reviews"],
   ["Visit", "/#visit"],
 ];
@@ -79,9 +79,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <header className="border-b border-border">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-5">
             <Brand className="text-3xl" />
-            <nav aria-label="Main" className="flex w-full flex-wrap justify-between gap-x-4 sm:w-auto sm:gap-x-8">
+            <nav aria-label="Main" className="flex w-full flex-wrap justify-between gap-x-3 sm:w-auto sm:gap-x-8">
               {nav.map(([label, href]) => (
-                <a key={href} href={href} className="link-draw py-3 font-display text-sm [--draw:2px] sm:text-base">
+                <a key={href} href={href} className="link-draw py-3 font-display text-[13px] [--draw:2px] sm:text-base">
                   {label}
                 </a>
               ))}

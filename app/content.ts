@@ -3,7 +3,7 @@
 export const business = {
   name: "Fig & Olive Kitchen",
   owners: "Mark and Tessa Baines",
-  street: "Unit 7, The Cider Press Centre, Shinners Bridge",
+  street: "The Cider Press Centre, Shinners Bridge",
   locality: "Dartington",
   region: "Devon",
   postcode: "TQ9 6TQ",
@@ -50,13 +50,6 @@ export const menu: { id: string; title: string; blurb: string; image: string | n
     items: [],
   },
   {
-    id: "deli",
-    title: "Deli & grab-and-go",
-    blurb: "Fresh sandwiches and salads, ready when you are.",
-    image: null,
-    items: [],
-  },
-  {
     id: "cakes",
     title: "Cakes & tray-bakes",
     blurb: "Local cakes and tray-bakes to go with your coffee.",
@@ -64,9 +57,9 @@ export const menu: { id: string; title: string; blurb: string; image: string | n
     items: [],
   },
   {
-    id: "tapas",
-    title: "Tapas nights",
-    blurb: "Small plates on selected evenings.",
+    id: "themed-nights",
+    title: "Themed nights",
+    blurb: "Special menus on selected evenings.",
     image: null,
     items: [],
   },
@@ -81,7 +74,7 @@ export const reviewLinks: { name: string; url: string | null }[] = [
 
 export const events: { title: string; date: string; details: string }[] = [
   {
-    title: "Tapas night",
+    title: "Themed night",
     date: "[PLACEHOLDER - DATE AND TIME]",
     details: "[PLACEHOLDER - MENU, PRICE AND HOW TO BOOK]",
   },
@@ -99,9 +92,8 @@ export const marquee = [
   "Barista coffee",
   "Breakfast",
   "Lunch",
-  "Deli",
   "Local cakes",
-  "Tapas nights",
+  "Themed nights",
   "The Cider Press Centre",
   "Dartington",
 ];
