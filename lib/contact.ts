@@ -11,6 +11,50 @@ export type EnquiryValidation =
 const EMAIL_PATTERN = /^[^\s@<>(),;:\\[\]]+@[^\s@<>(),;:\\[\]]+\.[^\s@<>(),;:\\[\]]{2,}$/;
 const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
 
+const ENQUIRY_RATE_WINDOW_MS = 15 * 60 * 1000;
+const ENQUIRY_RATE_MAX = 5;
+const ENQUIRY_RATE_MAX_KEYS = 5000;
+
+export function createEnquiryRateLimiter({
+  windowMs = ENQUIRY_RATE_WINDOW_MS,
+  maxRequests = ENQUIRY_RATE_MAX,
+  maxKeys = ENQUIRY_RATE_MAX_KEYS,
+}: {
+  windowMs?: number;
+  maxRequests?: number;
+  maxKeys?: number;
+} = {}) {
+  const attempts = new Map<string, { count: number; expiresAt: number }>();
+
+  return (key: string, now = Date.now()): boolean => {
+    for (const [candidate, record] of attempts) {
+      if (record.expiresAt <= now) attempts.delete(candidate);
+    }
+
+    const record = attempts.get(key);
+    if (record && record.expiresAt > now) {
+      if (record.count >= maxRequests) return true;
+      record.count += 1;
+      return false;
+    }
+
+    if (attempts.size >= maxKeys) {
+      const oldest = attempts.keys().next().value;
+      if (oldest !== undefined) attempts.delete(oldest);
+    }
+    attempts.set(key, { count: 1, expiresAt: now + windowMs });
+    return false;
+  };
+}
+
+// This process-local limiter protects single-instance deployments. Multi-instance
+// deployments should use a shared rate-limit store or enforce the same limit at the edge.
+export const isEnquiryRateLimited = createEnquiryRateLimiter();
+
+export function isEnquiryHoneypotFilled(formData: FormData): boolean {
+  return formData.getAll("website").some((value) => typeof value !== "string" || value.length > 0);
+}
+
 function readText(formData: FormData, key: string, maxLength: number): string | null {
   const value = formData.get(key);
   if (typeof value !== "string") return null;
@@ -27,7 +71,8 @@ export function validateEnquiry(formData: FormData): EnquiryValidation {
   if (name === null || email === null || message === null) {
     return { ok: false, error: "Please check the form fields and try again." };
   }
-  if (name.length < 2 || !/[\p{L}]/u.test(name)) {
+  // The name is included in the email subject, so reject line breaks here.
+  if (name.length < 2 || !/[\p{L}]/u.test(name) || /[\r\n]/.test(name)) {
     return { ok: false, error: "Please enter your name." };
   }
   if (!EMAIL_PATTERN.test(email) || email.includes("\r") || email.includes("\n")) {

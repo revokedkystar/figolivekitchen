@@ -4,9 +4,11 @@ import { useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
+import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
 import Lenis from "lenis";
+import { runMotionSetup, tickMarquee, updateMarqueeScroll } from "./motion-helpers.mjs";
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin);
 
 const motionOK = "(prefers-reduced-motion: no-preference)";
 // Heavy paper settling: a long, soft deceleration with no overshoot.
@@ -14,14 +16,11 @@ const settle = "power4.out";
 const els = (selector: string) => gsap.utils.toArray<HTMLElement>(selector);
 
 // Motion is decoration: if setup throws, log it and show the page unanimated rather than break it.
-const safely = (setup: () => void | (() => void)) => () => {
-  try {
-    return setup();
-  } catch (error) {
+const safely = (setup: () => void | (() => void)) => () =>
+  runMotionSetup(setup, (error) => {
     console.error("Motion disabled:", error);
     delete document.documentElement.dataset.motion;
-  }
-};
+  });
 
 // gsap.matchMedia is a gsap.context scoped to the motion-OK query, so everything below reverts on
 // unmount or when the visitor switches to reduced motion.
@@ -55,33 +54,58 @@ export function SmoothScroll() {
 export function Motion() {
   useEffect(() => {
     clearTimeout((window as Window & { motionFailsafe?: number }).motionFailsafe);
+    const motionPreference = window.matchMedia(motionOK);
+    const showIfReduced = () => {
+      if (!motionPreference.matches) delete document.documentElement.dataset.motion;
+    };
+    motionPreference.addEventListener("change", showIfReduced);
     const mm = gsap.matchMedia();
     mm.add(motionOK, safely(() => {
+      // Headings: words rise out of line masks with a slight tilt. data-reveal="chars" goes letter by letter.
       for (const el of els("[data-reveal]")) {
+        const chars = el.dataset.reveal === "chars";
         SplitText.create(el, {
-          type: "lines",
+          type: chars ? "lines,words,chars" : "lines,words",
           mask: "lines",
+          // aria-label (SplitText's default) is only read on headings; elsewhere keep the split words readable.
+          aria: /^H[1-6]$/.test(el.tagName) ? "auto" : "none",
           autoSplit: true, // re-splits when fonts load or the width changes, so line breaks stay true
           onSplit: (self) => {
             gsap.set(el, { visibility: "visible" });
-            return gsap.from(self.lines, {
-              yPercent: 100,
-              duration: 1.4,
+            return gsap.from(chars ? self.chars : self.words, {
+              yPercent: 110,
+              rotate: chars ? 8 : 4,
+              transformOrigin: "0% 100%",
+              duration: 1.3,
               ease: settle,
-              stagger: 0.08,
+              stagger: chars ? 0.022 : 0.05,
               scrollTrigger: { trigger: el, start: "top 88%", once: true },
             });
           },
         });
       }
 
+      // Eyebrow labels decode from random letters as their section arrives.
+      for (const el of els("[data-scramble]")) {
+        const text = el.textContent ?? "";
+        gsap.set(el, { visibility: "visible" });
+        gsap.to(el, {
+          duration: 1.2,
+          ease: "none",
+          scrambleText: { text, chars: "upperCase", speed: 0.6, revealDelay: 0.2 },
+          scrollTrigger: { trigger: el, start: "top 90%", once: true },
+        });
+      }
+
+      // Body copy brightens word by word as it is scrolled through.
       for (const el of els("[data-scrub-text]")) {
         SplitText.create(el, {
           type: "words",
+          aria: "none", // a div can't carry aria-label, so the default would hide this copy from screen readers
           onSplit: (self) =>
             gsap.fromTo(
               self.words,
-              { opacity: 0.2 },
+              { opacity: 0.15 },
               {
                 opacity: 1,
                 ease: "none",
@@ -92,14 +116,25 @@ export function Motion() {
         });
       }
 
+      // Blocks rise into place; siblings entering together cascade instead of popping at once.
+      const risers = els("[data-rise]");
+      if (risers.length) gsap.set(risers, { y: 56, rotate: 1.5, transformOrigin: "0% 0%" });
+      ScrollTrigger.batch(risers, {
+        start: "top 90%",
+        once: true,
+        onEnter: (batch) =>
+          gsap.to(batch, { opacity: 1, y: 0, rotate: 0, duration: 1.2, ease: settle, stagger: 0.12, overwrite: true }),
+      });
+
+      // Photos wipe up from the bottom edge while the image inside settles from a zoom.
       for (const el of els("[data-curtain]")) {
         gsap
           .timeline({
             scrollTrigger: { trigger: el, start: "top 85%", once: true },
-            defaults: { duration: 1.6, ease: settle },
+            defaults: { duration: 1.6, ease: "expo.inOut" },
           })
-          .fromTo(el, { clipPath: "inset(12% 0% 12% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)" })
-          .from(el.firstElementChild, { scale: 1.08 }, 0);
+          .fromTo(el, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)" })
+          .from(el.firstElementChild, { scale: 1.3, duration: 2, ease: settle }, 0);
       }
 
       for (const el of els("[data-parallax]")) {
@@ -114,18 +149,35 @@ export function Motion() {
         );
       }
 
+      // Full-bleed section backdrops drift and settle from a zoom, tied directly to scroll position.
+      for (const el of els("[data-bg-scrub]")) {
+        const section = el.closest("section");
+        if (!section) continue;
+        gsap.fromTo(
+          el,
+          { yPercent: -12, scale: 1.2 },
+          {
+            yPercent: 12,
+            scale: 1,
+            ease: "none",
+            scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: true },
+          },
+        );
+      }
+
       const cleanups: (() => void)[] = [];
       for (const el of els("[data-marquee]")) {
-        const setX = gsap.quickSetter(el.firstElementChild, "xPercent");
+        const track = el.firstElementChild;
+        if (!track) continue;
+        const setX = gsap.quickSetter(track, "xPercent");
+        // Fast scrolling leans the type into the direction of travel, then it springs back upright.
+        const setSkew = gsap.quickSetter(track, "skewX", "deg");
         const wrap = gsap.utils.wrap(-50, 0); // the track holds two identical copies
-        let x = 0, speed = 1, direction = 1, boost = 0, hovered = false, paused = false;
+        const state = { x: 0, speed: 1, direction: 1, boost: 0, lean: 0, hovered: false, paused: false };
         const tick = (_time: number, deltaMs: number) => {
-          boost *= 0.94;
-          const target = hovered || paused ? 0 : direction * (1 + boost);
-          speed += (target - speed) * 0.05; // ease toward the target so pauses and reversals glide
-          if (target === 0 && Math.abs(speed) < 0.01) speed = 0; // a pause must fully stop, not creep
-          x = wrap(x - speed * deltaMs * 0.0005); // about 75px/s at rest on desktop
-          setX(x);
+          tickMarquee(state, deltaMs, wrap); // about 75px/s at rest on desktop
+          setX(state.x);
+          setSkew(state.paused ? 0 : state.lean);
         };
         gsap.ticker.add(tick);
         ScrollTrigger.create({
@@ -133,33 +185,75 @@ export function Motion() {
           start: "top bottom",
           end: "bottom top",
           onUpdate: (self) => {
-            direction = self.direction;
-            boost = Math.min(Math.abs(self.getVelocity()) / 400, 5);
+            updateMarqueeScroll(state, self.direction, self.getVelocity());
           },
         });
-        const enter = () => (hovered = true);
-        const leave = () => (hovered = false);
+        const enter = () => (state.hovered = true);
+        const leave = () => (state.hovered = false);
         el.addEventListener("pointerenter", enter);
         el.addEventListener("pointerleave", leave);
+        // Keyboard focus slows it to a stop too, so focused content doesn't slide away.
+        el.addEventListener("focusin", enter);
+        el.addEventListener("focusout", leave);
         // WCAG 2.2.2: auto-moving content needs a pause control; it only appears when the marquee moves.
         const toggle = el.parentElement?.querySelector<HTMLButtonElement>("[data-marquee-toggle]");
         const onToggle = () => {
-          paused = !paused;
-          toggle?.setAttribute("aria-pressed", String(paused));
+          state.paused = !state.paused;
+          toggle?.setAttribute("aria-pressed", String(state.paused));
         };
         toggle?.addEventListener("click", onToggle);
         if (toggle) toggle.hidden = false;
         cleanups.push(() => {
           gsap.ticker.remove(tick);
+          gsap.set(track, { clearProps: "skewX" });
           el.removeEventListener("pointerenter", enter);
           el.removeEventListener("pointerleave", leave);
+          el.removeEventListener("focusin", enter);
+          el.removeEventListener("focusout", leave);
           toggle?.removeEventListener("click", onToggle);
           if (toggle) toggle.hidden = true;
         });
       }
       return () => cleanups.forEach((cleanup) => cleanup());
     }));
-    return () => mm.revert();
+    // Scattered poster cards: staggered entrance, then colour scrubbed in as the band is scrolled through.
+    mm.add(motionOK, safely(() => {
+      for (const band of els("[data-scatter]")) {
+        const cards = gsap.utils.toArray<HTMLElement>("[data-scatter-card]", band);
+        gsap.fromTo(cards, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 1.2, delay: 0.2, ease: settle, stagger: 0.08 });
+        gsap.fromTo(
+          cards,
+          { filter: "grayscale(1) contrast(0.9)" },
+          {
+            filter: "grayscale(0) contrast(1)",
+            ease: "none",
+            // clamp() keeps progress at 0 on load even if the band sits at the top of the page.
+            scrollTrigger: { trigger: band, start: "clamp(top 75%)", end: "clamp(bottom 75%)", scrub: true },
+          },
+        );
+      }
+    }));
+    // Parallax only with a fine pointer: touch scrolling stays light.
+    mm.add(`${motionOK} and (pointer: fine)`, safely(() => {
+      for (const card of els("[data-scatter-card]")) {
+        const speed = Number(card.dataset.speed) || 0;
+        const tilt = Number(card.dataset.tilt) || 0;
+        gsap.fromTo(
+          card,
+          { y: speed * 50, rotation: 0 },
+          {
+            y: speed * -50,
+            rotation: tilt * -0.25, // eases a quarter of the way back towards upright
+            ease: "none",
+            scrollTrigger: { trigger: card.closest("[data-scatter]"), start: "top bottom", end: "bottom top", scrub: 1 },
+          },
+        );
+      }
+    }));
+    return () => {
+      motionPreference.removeEventListener("change", showIfReduced);
+      mm.revert();
+    };
   }, []);
 
   return null;

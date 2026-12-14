@@ -53,14 +53,13 @@ function Brand({ className }: { className: string }) {
   return (
     <Link
       href="/"
-      aria-label={`${business.name}, home`}
       className={`inline-block font-display leading-[0.95] text-ink tracking-[-0.02em] ${className}`}
     >
       fig &amp;
       <br />
       olive
-      <span className="mt-[0.5em] ml-[0.3em] block font-label text-[0.35em] leading-none tracking-[0.12em]">
-        KITCHEN
+      <span className="mt-[0.5em] ml-[0.3em] block font-label text-[0.35em] leading-none tracking-[0.12em] uppercase">
+        Kitchen
       </span>
     </Link>
   );
@@ -80,6 +79,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: motionBootstrap }} />
       </head>
       <body className="flex min-h-screen flex-col font-sans">
+        <a
+          href="#main"
+          className="sr-only rounded-md bg-ink px-4 py-3 font-display text-bg focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50"
+        >
+          Skip to content
+        </a>
         <header className="border-b border-border">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-5">
             <Brand className="text-3xl" />
@@ -93,7 +98,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
         </header>
 
-        <main className="flex-1">{children}</main>
+        <main id="main" className="flex-1">{children}</main>
         <SmoothScroll />
 
         <footer className="border-t border-border bg-surface">
@@ -110,8 +115,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <a href={`mailto:${business.email}`} className="link-draw block w-fit py-1.5 hover:text-ink">
                 {business.email}
               </a>
-              <a href={business.instagram} className="link-draw block w-fit py-1.5 hover:text-ink" rel="noopener" target="_blank">
+              <a href={business.instagram} aria-label="Instagram (opens in a new tab)" className="link-draw block w-fit py-1.5 hover:text-ink" rel="noopener" target="_blank">
                 Instagram
+              </a>
+              <a href={business.facebook} aria-label="Facebook (opens in a new tab)" className="link-draw block w-fit py-1.5 hover:text-ink" rel="noopener" target="_blank">
+                Facebook
               </a>
             </div>
             <nav aria-label="Legal" className="space-y-1">
