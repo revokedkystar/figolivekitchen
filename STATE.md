@@ -15,6 +15,8 @@ Metadata rules for new routes:
 - Set `alternates.canonical` per page, not in the layout (the layout value would leak to every child).
 - `openGraph` from a page replaces the layout's object (no deep merge): repeat `type`, `locale: "en_GB"`, `siteName: business.name`.
 | error boundary | `app/error.tsx` | Client | — |
+| `/sitemap.xml` | `app/sitemap.ts` | Metadata route (static) | lists `/` and `/legal`; add new public routes here |
+| `/robots.txt` | `app/robots.ts` | Metadata route (static) | allows all crawlers, points to `/sitemap.xml` |
 
 - Homepage section anchors: `#menu`, `#about`, `#themed-nights`, `#reviews`, `#visit` (nav array in `app/layout.tsx`).
 - Legal anchors: `#privacy`, `#terms`, `#cookies` (linked from footer).
@@ -101,6 +103,7 @@ Utilities / shared classes:
 - (none)
 
 ## Completed
+- 2026-12-18 Claude: added `app/sitemap.ts` and `app/robots.ts` (Next metadata routes, both prerendered static). Absolute origin comes from new `lib/site.ts` (`export const siteUrl: string`, no trailing slash): `SITE_URL` env, else `https://$VERCEL_PROJECT_PRODUCTION_URL`, else `http://localhost:3000`. Set `SITE_URL` in the deployment env once the domain is confirmed (same value should later feed `metadataBase`). No `lastModified` (a `new Date()` would change every build). Verified: lint 0, build 0 with `SITE_URL=https://example.co.uk`; checked generated robots.txt and sitemap.xml bodies.
 - 2026-12-18 Claude: fixed "Motion disabled: TypeError: Cannot read properties of undefined (reading 'end')" (thrown from ScrollTrigger refresh when the home page mounts already scrolled down: Back from /legal, reload with scroll restore). Cause: `once: true` triggers already past their start kill themselves during creation-time refresh and shrink GSAP's trigger list mid-loop. `app/motion.tsx`: all `once: true` replaced with `toggleActions: "play none none none"`; `ScrollTrigger.batch` for `[data-rise]` drops `once`. Verified: repro via CDP (scroll to #about/#reviews, go to /legal, history.back) at 1280 and 390, errors before, none after; no reveal left hidden above or in viewport after scrolling back up; lint 0, build 0, motion tests 6/6.
 - 2026-12-18 Claude: themed night entry now only shows title "Coming soon!"; `date` empty and conditionally rendered like `details`. Verified: lint 0, build 0.
 - 2026-12-18 Claude: themed night event placeholders replaced: `events[0].date` "Coming soon!", `details` empty (`app/content.ts`); details line now only renders when set (`app/page.tsx`). Verified: lint 0, build 0.
