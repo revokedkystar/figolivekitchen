@@ -20,7 +20,7 @@ export const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${
 // Paths under /public
 export const photos: { hero: string | null; about: string | null } = {
   hero: "/img/img10.jpeg",
-  about: "/img/marktess.jpeg",
+  about: "/img/owners.jpeg",
 };
 
 // Scattered poster cards (app/scatter-cards.tsx). [PLACEHOLDER] reusing café photos until the real posters
