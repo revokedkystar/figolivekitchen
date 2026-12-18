@@ -15,6 +15,8 @@ Metadata rules for new routes:
 - Set `alternates.canonical` per page, not in the layout (the layout value would leak to every child).
 - `openGraph` from a page replaces the layout's object (no deep merge): repeat `type`, `locale: "en_GB"`, `siteName: business.name`.
 | error boundary | `app/error.tsx` | Client | — |
+| `/sitemap.xml` | `app/sitemap.ts` | Metadata route (static) | lists `/` and `/legal`; add new public routes here |
+| `/robots.txt` | `app/robots.ts` | Metadata route (static) | allows all crawlers, points to `/sitemap.xml` |
 
 - Homepage section anchors: `#menu`, `#about`, `#themed-nights`, `#reviews`, `#visit` (nav array in `app/layout.tsx`).
 - Legal anchors: `#privacy`, `#terms`, `#cookies` (linked from footer).
@@ -101,6 +103,7 @@ Utilities / shared classes:
 - (none)
 
 ## Completed
+- 2026-12-18 Claude: added `app/sitemap.ts` and `app/robots.ts` (Next metadata routes, both prerendered static). Absolute origin comes from new `lib/site.ts` (`export const siteUrl: string`, no trailing slash): `SITE_URL` env, else `https://$VERCEL_PROJECT_PRODUCTION_URL`, else `http://localhost:3000`. Set `SITE_URL` in the deployment env once the domain is confirmed (same value should later feed `metadataBase`). No `lastModified` (a `new Date()` would change every build). Verified: lint 0, build 0 with `SITE_URL=https://example.co.uk`; checked generated robots.txt and sitemap.xml bodies.
 - 2026-12-18 Claude: hero scatter cards stay in full colour. Removed the grayscale start filter (`app/globals.css`), the scroll-scrubbed grayscale-to-colour tween (`app/motion.tsx`) and `filter` from the cards' will-change (`app/scatter-cards.tsx`). Entrance fade/scale and parallax unchanged. Verified: lint 0, build 0.
 - 2026-12-18 Claude: `#visit` Contact details and enquiry form now share one padded panel (`rounded-3xl border bg-white/60 p-6 md:p-10` plus the review-card shadow) in `app/page.tsx`; one `data-rise` on the panel. Verified: lint 0, build 0. Not checked in a browser.
 - 2026-12-18 Claude: fixed "Motion disabled: TypeError: Cannot read properties of undefined (reading 'end')" (thrown from ScrollTrigger refresh when the home page mounts already scrolled down: Back from /legal, reload with scroll restore). Cause: `once: true` triggers already past their start kill themselves during creation-time refresh and shrink GSAP's trigger list mid-loop. `app/motion.tsx`: all `once: true` replaced with `toggleActions: "play none none none"`; `ScrollTrigger.batch` for `[data-rise]` drops `once`. Verified: repro via CDP (scroll to #about/#reviews, go to /legal, history.back) at 1280 and 390, errors before, none after; no reveal left hidden above or in viewport after scrolling back up; lint 0, build 0, motion tests 6/6.
