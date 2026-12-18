@@ -61,6 +61,9 @@ export function Motion() {
     motionPreference.addEventListener("change", showIfReduced);
     const mm = gsap.matchMedia();
     mm.add(motionOK, safely(() => {
+      // One-shot reveals use toggleActions, not once: true. A once trigger that is already past its start
+      // kills itself during ScrollTrigger's creation-time refresh, and when the page mounts scrolled down
+      // (Back from /legal, reload) that shrinks GSAP's trigger list mid-loop and throws "reading 'end'".
       // Headings: words rise out of line masks with a slight tilt. data-reveal="chars" goes letter by letter.
       for (const el of els("[data-reveal]")) {
         const chars = el.dataset.reveal === "chars";
@@ -79,7 +82,7 @@ export function Motion() {
               duration: 1.3,
               ease: settle,
               stagger: chars ? 0.022 : 0.05,
-              scrollTrigger: { trigger: el, start: "top 88%", once: true },
+              scrollTrigger: { trigger: el, start: "top 88%", toggleActions: "play none none none" },
             });
           },
         });
@@ -92,8 +95,8 @@ export function Motion() {
         gsap.to(el, {
           duration: 1.2,
           ease: "none",
-          scrambleText: { text, chars: "upperCase", speed: 0.6, revealDelay: 0.2 },
-          scrollTrigger: { trigger: el, start: "top 90%", once: true },
+          scrambleText: { text, chars: "lowerCase", speed: 0.6, revealDelay: 0.2 },
+          scrollTrigger: { trigger: el, start: "top 90%", toggleActions: "play none none none" },
         });
       }
 
@@ -121,7 +124,6 @@ export function Motion() {
       if (risers.length) gsap.set(risers, { y: 56, rotate: 1.5, transformOrigin: "0% 0%" });
       ScrollTrigger.batch(risers, {
         start: "top 90%",
-        once: true,
         onEnter: (batch) =>
           gsap.to(batch, { opacity: 1, y: 0, rotate: 0, duration: 1.2, ease: settle, stagger: 0.12, overwrite: true }),
       });
@@ -130,7 +132,7 @@ export function Motion() {
       for (const el of els("[data-curtain]")) {
         gsap
           .timeline({
-            scrollTrigger: { trigger: el, start: "top 85%", once: true },
+            scrollTrigger: { trigger: el, start: "top 85%", toggleActions: "play none none none" },
             defaults: { duration: 1.6, ease: "expo.inOut" },
           })
           .fromTo(el, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)" })

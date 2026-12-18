@@ -42,7 +42,8 @@ export function ScatterCards({ cards, children, className = "" }: { cards: Poste
         </div>
       ))}
       {children && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center px-6 *:pointer-events-auto">
+        // Below lg the copy joins the flow with room above and below, so the corner cards never sit over the text.
+        <div className="absolute inset-0 z-20 flex items-center justify-center px-6 *:pointer-events-auto max-lg:relative max-lg:min-h-svh max-lg:py-[42vw]">
           <div className="w-full max-w-[40vw] max-lg:max-w-full">{children}</div>
         </div>
       )}

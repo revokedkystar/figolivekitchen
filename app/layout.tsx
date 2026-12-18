@@ -58,8 +58,8 @@ function Brand({ className }: { className: string }) {
       fig &amp;
       <br />
       olive
-      <span className="mt-[0.5em] ml-[0.3em] block font-label text-[0.35em] leading-none tracking-[0.12em] uppercase">
-        Kitchen
+      <span className="mt-[0.5em] ml-[0.3em] block font-label text-[0.35em] leading-none tracking-[0.02em]">
+        kitchen
       </span>
     </Link>
   );

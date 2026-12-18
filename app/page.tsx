@@ -55,7 +55,7 @@ function Photo({ src, alt, className, parallax = false }: { src: string | null; 
         {src ? (
           <Image src={src} alt={alt} fill sizes="(min-width: 768px) 50vw, 100vw" className={`object-cover ${zoom}`} />
         ) : (
-          <span className={`absolute inset-0 flex items-center justify-center p-4 text-center text-xs uppercase tracking-widest text-muted ${zoom}`}>
+          <span className={`absolute inset-0 flex items-center justify-center p-4 text-center text-xs tracking-[0.02em] text-muted ${zoom}`}>
             [PLACEHOLDER - PHOTO: {alt}]
           </span>
         )}
@@ -68,7 +68,7 @@ function Marquee() {
   const copy = (
     <ul className="flex shrink-0">
       {[...marquee, ...marquee].map((item, i) => (
-        <li key={i} className="whitespace-nowrap px-6 font-display text-3xl uppercase md:text-5xl">
+        <li key={i} className="whitespace-nowrap px-6 font-display text-3xl md:text-5xl">
           {item}
           <span className="pl-12 text-border">/</span>
         </li>
@@ -88,7 +88,7 @@ function Marquee() {
         data-marquee-toggle
         aria-pressed="false"
         hidden
-        className="absolute top-2 right-4 max-w-[calc(100%-2rem)] rounded-md border border-ink bg-bg px-3 py-1.5 font-label text-sm uppercase tracking-[0.12em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-pressed:bg-ink aria-pressed:text-bg"
+        className="absolute top-2 right-4 max-w-[calc(100%-2rem)] rounded-md border border-ink bg-bg px-3 py-1.5 font-label text-sm tracking-[0.02em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-pressed:bg-ink aria-pressed:text-bg"
       >
         Pause scrolling text
       </button>
@@ -142,7 +142,7 @@ function MenuCarousel() {
         data-marquee-toggle
         aria-pressed="false"
         hidden
-        className="mt-6 rounded-md border border-ink bg-bg px-3 py-1.5 font-label text-sm uppercase tracking-[0.12em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-pressed:bg-ink aria-pressed:text-bg"
+        className="mt-6 rounded-md border border-ink bg-bg px-3 py-1.5 font-label text-sm tracking-[0.02em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-pressed:bg-ink aria-pressed:text-bg"
       >
         Pause menu carousel
       </button>
@@ -182,7 +182,7 @@ function Section({
         </div>
       )}
       <div className="relative mx-auto w-full max-w-6xl px-6 py-16 md:py-24">
-        <p data-scramble className={`font-label text-lg uppercase tracking-[0.12em] ${backdrop ? "text-bg" : "text-accent"}`}>
+        <p data-scramble className={`font-label text-lg tracking-[0.02em] ${backdrop ? "text-bg" : "text-accent"}`}>
           {eyebrow}
         </p>
         <h2 data-reveal id={`${id}-title`} className="mt-2 mb-10 font-display text-3xl md:text-4xl">
@@ -259,12 +259,12 @@ export default function Home() {
 
       <ScatterCards cards={posters}>
         <section className="space-y-6 text-center">
-          <p data-scramble className="font-label text-lg uppercase tracking-[0.12em] text-accent">The Cider Press Centre, Dartington</p>
+          <p data-scramble className="font-label text-lg tracking-[0.02em] text-accent">The Cider Press Centre, Dartington</p>
           <h1 data-reveal="chars" className="font-display text-4xl leading-tight md:text-5xl lg:text-6xl">
             Coffee, fresh food and banging freshly baked cakes
           </h1>
           <p data-rise className="mx-auto max-w-md text-lg text-muted">
-            Welcome to Fig & Olive Kitchen! This is an independent café run by Mark and Tess, new to the Dartington area. Come in for
+            Welcome to Fig &amp; Olive Kitchen! We are a warm and welcoming independent café, new to the Dartington area. Come in for
             barista coffee, breakfast, lunch or a slice of local cake. *On selected evenings, we host themed nights.
           </p>
           <div data-rise className="flex flex-wrap justify-center gap-4">
@@ -284,16 +284,13 @@ export default function Home() {
         <MenuCarousel />
       </Section>
 
-      <Section id="about" eyebrow="About us" title="Mark and Tessa Baines" backdrop={photos.about ?? undefined} className="flex min-h-svh items-center">
+      <Section id="about" eyebrow="Who we are" title="About us" backdrop={photos.about ?? undefined} className="flex min-h-svh items-center">
         <div className="max-w-2xl">
           <div data-scrub-text className="min-w-0 space-y-4 text-xl md:text-2xl">
+            <p>Fig &amp; Olive Kitchen is a warm and welcoming café within The Cider Press Centre, Dartington.</p>
             <p>
-              Fig &amp; Olive Kitchen is Mark and Tessa&rsquo;s café at The Cider Press Centre,
-              Shinners Bridge, Dartington.
-            </p>
-            <p>
-              [PLACEHOLDER - THEIR STORY: how they started, what they cook and where they source from. Awaiting copy
-              from Mark and Tessa.]
+              We serve delicious breakfast / brunch / lunch options all day, with great coffee and cake. We also have a well
+              stocked bar, from beers and wines to cocktails and smoothies!
             </p>
           </div>
         </div>
@@ -329,9 +326,9 @@ export default function Home() {
             <ul className="min-w-0 divide-y divide-border border-y border-border">
               {events.map((e) => (
                 <li key={e.title + e.date} data-rise className="py-5">
-                  <p className="text-sm text-accent">{e.date}</p>
+                  {e.date && <p className="text-sm text-accent">{e.date}</p>}
                   <h3 className="mt-1 font-display text-2xl">{e.title}</h3>
-                  <p className="mt-1 text-muted">{e.details}</p>
+                  {e.details && <p className="mt-1 text-muted">{e.details}</p>}
                 </li>
               ))}
             </ul>
@@ -350,7 +347,8 @@ export default function Home() {
           </span>
           <div className="relative grid items-center gap-10 md:grid-cols-[1fr_auto]">
             <div className="min-w-0">
-              <p className="font-label text-lg uppercase tracking-[0.12em] text-bg/80">Been in for a coffee?</p>
+              <p className="font-label text-lg tracking-[0.02em] text-bg/80">Been in for a coffee?</p>
+
               <h3 className="mt-2 font-display text-3xl md:text-5xl">Leave us a review</h3>
               <p className="mt-4 max-w-md text-bg/80">Reviews help people in and around Totnes find us. A line or two makes a real difference.</p>
               <ul className="mt-8 flex flex-wrap gap-4">

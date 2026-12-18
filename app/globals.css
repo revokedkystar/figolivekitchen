@@ -31,6 +31,15 @@
     color: var(--ink);
     overflow-x: hidden; /* fallback for browsers without overflow: clip (Safari < 16) */
     overflow-x: clip;
+    /* Client style: all text lower case, like the printed menu. Source copy keeps normal case for screen readers and search. */
+    text-transform: lowercase;
+  }
+
+  /* What visitors type stays exactly as typed */
+  input,
+  textarea,
+  select {
+    text-transform: none;
   }
 
   a:focus-visible,
