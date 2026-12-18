@@ -18,7 +18,7 @@ export function ScatterCards({ cards, children, className = "" }: { cards: Poste
           data-scatter-card
           data-speed={c.parallaxSpeed}
           data-tilt={c.rotate}
-          className={`pointer-events-auto absolute w-(--w-mobile) will-change-[transform,filter] lg:w-(--w) ${c.mobile ? "" : "max-lg:hidden"}`}
+          className={`pointer-events-auto absolute w-(--w-mobile) will-change-transform lg:w-(--w) ${c.mobile ? "" : "max-lg:hidden"}`}
           style={
             {
               "--w": `${c.width}vw`,

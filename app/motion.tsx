@@ -218,21 +218,11 @@ export function Motion() {
       }
       return () => cleanups.forEach((cleanup) => cleanup());
     }));
-    // Scattered poster cards: staggered entrance, then colour scrubbed in as the band is scrolled through.
+    // Scattered poster cards: staggered entrance, always in full colour.
     mm.add(motionOK, safely(() => {
       for (const band of els("[data-scatter]")) {
         const cards = gsap.utils.toArray<HTMLElement>("[data-scatter-card]", band);
         gsap.fromTo(cards, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 1.2, delay: 0.2, ease: settle, stagger: 0.08 });
-        gsap.fromTo(
-          cards,
-          { filter: "grayscale(1) contrast(0.9)" },
-          {
-            filter: "grayscale(0) contrast(1)",
-            ease: "none",
-            // clamp() keeps progress at 0 on load even if the band sits at the top of the page.
-            scrollTrigger: { trigger: band, start: "clamp(top 75%)", end: "clamp(bottom 75%)", scrub: true },
-          },
-        );
       }
     }));
     // Parallax only with a fine pointer: touch scrolling stays light.

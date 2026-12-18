@@ -83,10 +83,9 @@ html.lenis body {
 [data-motion] [data-curtain] {
   clip-path: inset(100% 0% 0% 0%);
 }
-/* Poster cards start hidden and desaturated; without motion they show in full colour. */
+/* Poster cards start hidden until their entrance runs. */
 [data-motion] [data-scatter-card] {
   opacity: 0;
-  filter: grayscale(1) contrast(0.9);
 }
 
 /* Page transitions between routes (React <ViewTransition> in each page.tsx; Link navigations only). */

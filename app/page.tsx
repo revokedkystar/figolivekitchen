@@ -415,29 +415,32 @@ export default function Home() {
                 ))}
               </dl>
             </div>
-            <div data-rise>
-              <h3 className="font-display text-2xl">Contact</h3>
-              <a
-                href={`mailto:${business.email}`}
-                aria-label={`Email ${business.name} at ${business.email}`}
-                className="link-draw mt-2 block w-fit max-w-full break-words"
-              >
-                {business.email}
-              </a>
-              <a
-                href={business.instagram}
-                target="_blank"
-                rel="noopener"
-                aria-label="Instagram @figandolivekitchendartington (opens in a new tab)"
-                className="link-draw block w-fit max-w-full break-words"
-              >
-                Instagram @figandolivekitchendartington
-              </a>
-            </div>
-            <div data-rise>
-              <h3 className="font-display text-2xl">Send us an enquiry</h3>
-              <p className="mt-2 text-muted">Questions about the café or a themed evening? Send us a message.</p>
-              <ContactForm email={business.email} />
+            {/* Contact details and the enquiry form share one panel, styled like the review cards */}
+            <div data-rise className="space-y-10 rounded-3xl border border-border bg-white/60 p-6 shadow-[0_18px_40px_-24px_rgb(85_74_70/0.45)] md:p-10">
+              <div>
+                <h3 className="font-display text-2xl">Contact</h3>
+                <a
+                  href={`mailto:${business.email}`}
+                  aria-label={`Email ${business.name} at ${business.email}`}
+                  className="link-draw mt-2 block w-fit max-w-full break-words"
+                >
+                  {business.email}
+                </a>
+                <a
+                  href={business.instagram}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="Instagram @figandolivekitchendartington (opens in a new tab)"
+                  className="link-draw block w-fit max-w-full break-words"
+                >
+                  Instagram @figandolivekitchendartington
+                </a>
+              </div>
+              <div>
+                <h3 className="font-display text-2xl">Send us an enquiry</h3>
+                <p className="mt-2 text-muted">Questions about the café or a themed evening? Send us a message.</p>
+                <ContactForm email={business.email} />
+              </div>
             </div>
           </div>
           <MapEmbed query={mapsQuery} />
