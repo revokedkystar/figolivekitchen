@@ -1,0 +1,138 @@
+{
+  "skills": {
+    "cafe": {
+      "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+      "computedHash": "4a4834b38082c804678326cfa4fc556b8b0e55c0fe8dd039f937d8a2b5b05708",
+      "skillPath": "skills/cafe/SKILL.md",
+      "source": "bergside/awesome-design-skills",
+      "sourceType": "github"
+    },
+    "design-taste-frontend": {
+      "commit": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
+      "computedHash": "885144af31d84c86a175239f5afed5a1873440fb5238efd2c8ea100b48f9d445",
+      "skillPath": "skills/taste-skill/SKILL.md",
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
+    },
+    "editorial": {
+      "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+      "computedHash": "a8c019148a468b4597abab814e95ad0e9f650b9171cebe88e1d971c6f41ae07e",
+      "skillPath": "skills/editorial/SKILL.md",
+      "source": "bergside/awesome-design-skills",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "7971011f71f2fac9ef52c8492ef05520a381668b",
+      "computedHash": "710aba8e87cc6f77fdc672c82d26c54c01e4332305d56f17ca3d27bdf627438c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "nexu-io/open-design",
+      "sourceType": "github"
+    },
+    "gsap-core": {
+      "commit": "7971011f71f2fac9ef52c8492ef05520a381668b",
+      "computedHash": "73e642952b8cf40df4bacabb7daa630b8196130cd85d1e50bb47d71c119bc6ce",
+      "skillPath": "skills/gsap-core/SKILL.md",
+      "source": "nexu-io/open-design",
+      "sourceType": "github"
+    },
+    "gsap-frameworks": {
+      "commit": "7971011f71f2fac9ef52c8492ef05520a381668b",
+      "computedHash": "b7c825f7b96649413732ccd8cbb252a3cf8148b82ac3bdbb0c32f02d2dabb691",
+      "skillPath": "skills/gsap-frameworks/SKILL.md",
+      "source": "nexu-io/open-design",
+      "sourceType": "github"
+    },
+    "gsap-performance": {
+      "commit": "7971011f71f2fac9ef52c8492ef05520a381668b",
+      "computedHash": "1c637d8e75f9abc089b37528d3b1f9001f51c4d84329e440de62f285850b8d2c",
+      "skillPath": "skills/gsap-performance/SKILL.md",
+      "source": "nexu-io/open-design",
+      "sourceType": "github"
+    },
+    "gsap-plugins": {
+      "commit": "7971011f71f2fac9ef52c8492ef05520a381668b",
+      "computedHash": "699f366a2a491985959426d1e7c2e2fde13a7d95032a7cc6da1580c864be4bcb",
+      "skillPath": "skills/gsap-plugins/SKILL.md",
+      "source": "nexu-io/open-design",
+      "sourceType": "github"
+    },
+    "gsap-react": {
+      "commit": "7971011f71f2fac9ef52c8492ef05520a381668b",
+      "computedHash": "4f20800e678869f23123749c60f9d925ef35918195b70600474726ce4c18a421",
+      "skillPath": "skills/gsap-react/SKILL.md",
+      "source": "nexu-io/open-design",
+      "sourceType": "github"
+    },
+    "gsap-scrolltrigger": {
+      "commit": "7971011f71f2fac9ef52c8492ef05520a381668b",
+      "computedHash": "c48f335d9e991cf21a2795a9bf2e79e2d2b86420067a550a2ca6fe857f618d10",
+      "skillPath": "skills/gsap-scrolltrigger/SKILL.md",
+      "source": "nexu-io/open-design",
+      "sourceType": "github"
+    },
+    "gsap-timeline": {
+      "commit": "7971011f71f2fac9ef52c8492ef05520a381668b",
+      "computedHash": "ffe38e32be1e4d931c06a087de386502f4d08c9ffdf6a05ec6623097e8b01d5b",
+      "skillPath": "skills/gsap-timeline/SKILL.md",
+      "source": "nexu-io/open-design",
+      "sourceType": "github"
+    },
+    "gsap-utils": {
+      "commit": "7971011f71f2fac9ef52c8492ef05520a381668b",
+      "computedHash": "ac53a1d492f146e749c351bbf1cdc6234ae4626a9bdbe8d524201926ecc60b17",
+      "skillPath": "skills/gsap-utils/SKILL.md",
+      "source": "nexu-io/open-design",
+      "sourceType": "github"
+    },
+    "paper": {
+      "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+      "computedHash": "2e58d809f7382570e246cb067cd58047f1ef74c9bf828fd26b0aaec56cf9292a",
+      "skillPath": "skills/paper/SKILL.md",
+      "source": "bergside/awesome-design-skills",
+      "sourceType": "github"
+    },
+    "redesign-existing-projects": {
+      "commit": "7971011f71f2fac9ef52c8492ef05520a381668b",
+      "computedHash": "d2f1f88d1411438c6ed1f494fc811450f477d1ceeb488cdb55bc75519f9ea846",
+      "skillPath": "skills/redesign-skill/SKILL.md",
+      "source": "nexu-io/open-design",
+      "sourceType": "github"
+    },
+    "shader-dev": {
+      "commit": "7971011f71f2fac9ef52c8492ef05520a381668b",
+      "computedHash": "db8afb999d3b9df1fde3d4ae0617343ef41dcf516b8fb852786f870d70a382d2",
+      "skillPath": "skills/shader-dev/SKILL.md",
+      "source": "nexu-io/open-design",
+      "sourceType": "github"
+    },
+    "taste-copywriting": {
+      "commit": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
+      "computedHash": "a28154560b68fb4e0c659df38eee0569394133d0bb15ab16b6d527a295ed11b0",
+      "skillPath": "skills/taste-copywriting/SKILL.md",
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
+    },
+    "terracotta": {
+      "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
+      "computedHash": "aafc078771e2f38103d163381e1871871fdf8da679da08c508e4f6a1c1d7c423",
+      "skillPath": "skills/terracotta/SKILL.md",
+      "source": "bergside/awesome-design-skills",
+      "sourceType": "github"
+    },
+    "threejs": {
+      "commit": "7971011f71f2fac9ef52c8492ef05520a381668b",
+      "computedHash": "84701fc2ccc6ff78ad9fdf8a094ec35e5cf932855a7eaf7af4784cfeba32c924",
+      "skillPath": "skills/threejs/SKILL.md",
+      "source": "nexu-io/open-design",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "commit": "7971011f71f2fac9ef52c8492ef05520a381668b",
+      "computedHash": "e86a29816d8a599ba394837e694be0f5e7b604ae3a166a1c7ff1d2f65b03f4bf",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "source": "nexu-io/open-design",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

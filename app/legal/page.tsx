@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ViewTransition } from "react";
 import { business } from "../content";
+import { BreakAt } from "../break-at";
 import { Motion } from "../motion";
 
 const description =
@@ -27,7 +28,7 @@ const email = (
     aria-label={`Email ${business.name} at ${business.email}`}
     className="break-words text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
   >
-    {business.email}
+    <BreakAt text={business.email} />
   </a>
 );
 
@@ -45,7 +46,7 @@ export default function Legal() {
           <h2 data-reveal>Privacy policy</h2>
           <h3>Who we are</h3>
           <p>
-            {business.name} is run by {business.owners} at {business.street}, {business.locality}, {business.postcode}.
+            {business.name} is based at {business.street}, {business.locality}, {business.postcode}.
             For anything about your data, email {email}.
           </p>
           <h3>What we collect</h3>

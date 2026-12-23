@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
-/* Brand colours: bg and ink are from the logo; the rest are derived from them. */
+/* Brand colours: ink is from the logo; bg is the cream of the header and footer artwork (public/img/navbar.png). */
 :root {
-  --bg: #e7e7e7;
+  --bg: #f9f5ee;
   --surface: var(--bg); /* one background colour site-wide; set a separate shade here to bring back contrasting bands */
   --ink: #554a46;
   --muted: #6b625e; /* ink at 85% on bg: keeps 4.5:1 text contrast on bg and surface */
@@ -31,15 +31,6 @@
     color: var(--ink);
     overflow-x: hidden; /* fallback for browsers without overflow: clip (Safari < 16) */
     overflow-x: clip;
-    /* Client style: all text lower case, like the printed menu. Source copy keeps normal case for screen readers and search. */
-    text-transform: lowercase;
-  }
-
-  /* What visitors type stays exactly as typed */
-  input,
-  textarea,
-  select {
-    text-transform: none;
   }
 
   a:focus-visible,
@@ -70,22 +61,33 @@ html.lenis body {
 [data-motion] [data-rise] {
   opacity: 0;
 }
-/* Menu carousel: the looping copy only exists while motion runs; otherwise the row scrolls by hand. */
-[data-carousel-copy] {
-  display: none;
-}
-[data-motion] [data-carousel-copy] {
-  display: flex;
-}
-[data-motion] [data-carousel] {
-  overflow: hidden;
-}
 [data-motion] [data-curtain] {
   clip-path: inset(100% 0% 0% 0%);
 }
 /* Poster cards start hidden until their entrance runs. */
 [data-motion] [data-scatter-card] {
   opacity: 0;
+}
+
+/* Header line art (public/img/navbar.png; corner crops navbar-left/right.png). Cream matches the artwork.
+   Phones: the full image, wider than the screen, so only the corner tips show beside the logo.
+   Mid widths have no page margin to hold the sprigs, so plain cream.
+   From 1400px the cropped sprigs sit in the margins at header height, clear of the logo and links. */
+.nav-art {
+  background: var(--bg) url(/img/navbar.png) center top / 160% auto no-repeat;
+}
+@media (min-width: 768px) {
+  .nav-art {
+    background-image: none;
+  }
+}
+@media (min-width: 1400px) {
+  .nav-art {
+    background:
+      url(/img/navbar-left.png) left top / auto 100% no-repeat,
+      url(/img/navbar-right.png) right top / auto 100% no-repeat,
+      var(--bg);
+  }
 }
 
 /* Page transitions between routes (React <ViewTransition> in each page.tsx; Link navigations only). */

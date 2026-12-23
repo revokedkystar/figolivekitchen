@@ -6,6 +6,7 @@ import {
   directionsUrl,
   events,
   hours,
+  openingHoursSpecification,
   mapsQuery,
   menu,
   photos,
@@ -18,6 +19,7 @@ import { MapEmbed } from "./map-embed";
 import { Motion } from "./motion";
 import { ContactForm } from "./contact-form";
 import { ScatterCards } from "./scatter-cards";
+import { BreakAt } from "./break-at";
 
 // Title, description and Open Graph come from app/layout.tsx; only the per-route URL lives here.
 export const metadata: Metadata = {
@@ -41,7 +43,8 @@ const jsonLd = {
     postalCode: business.postcode,
     addressCountry: "GB",
   },
-  // [PLACEHOLDER] add url, telephone, image and openingHoursSpecification once confirmed
+  openingHoursSpecification,
+  // [PLACEHOLDER] add url, telephone and image once confirmed
 };
 
 // Hover zoom only fires inside a `group` (the menu cards).
@@ -96,57 +99,40 @@ function Marquee() {
   );
 }
 
-// Reuses the [data-marquee] hook in app/motion.tsx: the track holds two copies so it loops seamlessly.
-// Without motion the copy stays hidden and the row scrolls by hand instead.
-function MenuCarousel() {
-  const cards = (copy: boolean) => (
-    <ul data-carousel-copy={copy || undefined} aria-hidden={copy || undefined} className="flex shrink-0 gap-8 pr-8">
-      {menu.map((c) => (
-        <li key={c.id} className="group w-[78vw] min-w-0 shrink-0 space-y-3 sm:w-[44vw] lg:w-[28vw] xl:w-[24vw]">
-          <Photo src={c.image} alt={c.title} className="aspect-[4/5]" />
-          <h3 className="font-display text-2xl">{c.title}</h3>
-          <p className="text-muted">{c.blurb}</p>
-          {c.items.length ? (
-            <ul className="divide-y divide-border border-t border-border text-sm">
-              {c.items.map((i) => (
-                <li key={i.name} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2">
-                  <span className="min-w-0 break-words">{i.name}</span>
-                  <span className="shrink-0">{i.price}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-muted">[PLACEHOLDER - ITEMS AND PRICES]</p>
-          )}
+// Bento grid: auto-placement fills 4 columns x 3 rows on desktop from the spans below (keep in step with `menu` order).
+const bento = [
+  "sm:col-span-2 lg:row-span-2", // coffee: large square
+  "lg:col-span-2", // breakfast: wide
+  "", // lunch
+  "lg:row-span-2", // cakes: tall
+  "lg:col-span-3", // themed nights: wide footer tile
+];
+
+function MenuBento() {
+  return (
+    <ul data-rise className="grid gap-4 sm:grid-cols-2 sm:auto-rows-[18rem] lg:grid-cols-4 lg:auto-rows-[15rem]">
+      {menu.map((c, i) => (
+        <li key={c.id} className={`group relative min-w-0 overflow-hidden rounded-2xl max-sm:aspect-[4/3] ${bento[i] ?? ""}`}>
+          <Photo src={c.image} alt={c.title} className="h-full rounded-2xl" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-ink/90 via-ink/55 to-transparent p-5 pt-20 text-bg">
+            <h3 className="font-display text-2xl">{c.title}</h3>
+            <p className="mt-1 text-sm text-bg/90">{c.blurb}</p>
+            {c.items.length ? (
+              <ul className="mt-3 divide-y divide-bg/30 border-t border-bg/30 text-sm">
+                {c.items.map((item) => (
+                  <li key={item.name} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-1.5">
+                    <span className="min-w-0 break-words">{item.name}</span>
+                    <span className="shrink-0">{item.price}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-xs text-bg/80">[PLACEHOLDER - ITEMS AND PRICES]</p>
+            )}
+          </div>
         </li>
       ))}
     </ul>
-  );
-  return (
-    <div data-rise className="relative">
-      <div
-        data-marquee
-        data-carousel
-        role="region"
-        aria-label="Menu"
-        tabIndex={0}
-        className="overflow-x-auto pb-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
-      >
-        <div className="flex w-max">
-          {cards(false)}
-          {cards(true)}
-        </div>
-      </div>
-      <button
-        type="button"
-        data-marquee-toggle
-        aria-pressed="false"
-        hidden
-        className="mt-6 rounded-md border border-ink bg-bg px-3 py-1.5 font-label text-sm tracking-[0.02em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-pressed:bg-ink aria-pressed:text-bg"
-      >
-        Pause menu carousel
-      </button>
-    </div>
   );
 }
 
@@ -185,7 +171,7 @@ function Section({
         <p data-scramble className={`font-label text-lg tracking-[0.02em] ${backdrop ? "text-bg" : "text-accent"}`}>
           {eyebrow}
         </p>
-        <h2 data-reveal id={`${id}-title`} className="mt-2 mb-10 font-display text-3xl md:text-4xl">
+        <h2 data-reveal id={`${id}-title`} className="mt-2 mb-10 font-display text-3xl uppercase md:text-4xl">
           {title}
         </h2>
         {children}
@@ -259,9 +245,9 @@ export default function Home() {
 
       <ScatterCards cards={posters}>
         <section className="space-y-6 text-center">
-          <p data-scramble className="font-label text-lg tracking-[0.02em] text-accent">The Cider Press Centre, Dartington</p>
+          <p data-scramble className="font-label text-lg uppercase tracking-[0.12em] text-accent">The Cider Press Centre, Dartington</p>
           <h1 data-reveal="chars" className="font-display text-4xl leading-tight md:text-5xl lg:text-6xl">
-            Coffee, fresh food and banging freshly baked cakes
+            Coffee, fresh food and delicious local cakes
           </h1>
           <p data-rise className="mx-auto max-w-md text-lg text-muted">
             Welcome to Fig &amp; Olive Kitchen! We are a warm and welcoming independent café, new to the Dartington area. Come in for
@@ -281,7 +267,7 @@ export default function Home() {
       <Marquee />
 
       <Section id="menu" eyebrow="Menu gallery" title="Coffee, food and cakes">
-        <MenuCarousel />
+        <MenuBento />
       </Section>
 
       <Section id="about" eyebrow="Who we are" title="About us" backdrop={photos.about ?? undefined} className="flex min-h-svh items-center">
@@ -381,7 +367,8 @@ export default function Home() {
       </Section>
 
       <Section id="visit" eyebrow="Visit" title="Find us at The Cider Press Centre">
-        <div className="grid gap-10 md:grid-cols-2">
+        {/* Two columns only from lg: at tablet width the contact panel and map were too narrow side by side */}
+        <div className="grid gap-10 lg:grid-cols-2">
           <div className="min-w-0 space-y-10">
             <div data-rise>
               <h3 className="font-display text-2xl">Address</h3>
@@ -422,18 +409,18 @@ export default function Home() {
                 <a
                   href={`mailto:${business.email}`}
                   aria-label={`Email ${business.name} at ${business.email}`}
-                  className="link-draw mt-2 block w-fit max-w-full break-words"
+                  className="link-draw mt-2 block w-fit max-w-full break-words max-sm:text-sm"
                 >
-                  {business.email}
+                  <BreakAt text={business.email} />
                 </a>
                 <a
                   href={business.instagram}
                   target="_blank"
                   rel="noopener"
                   aria-label="Instagram @figandolivekitchendartington (opens in a new tab)"
-                  className="link-draw block w-fit max-w-full break-words"
+                  className="link-draw block w-fit max-w-full break-words max-sm:text-sm"
                 >
-                  Instagram @figandolivekitchendartington
+                  Instagram <BreakAt text="@figandolivekitchendartington" />
                 </a>
               </div>
               <div>

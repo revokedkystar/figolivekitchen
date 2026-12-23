@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { BreakAt } from "./break-at";
 import { submitEnquiry, type EnquiryActionState } from "../lib/actions";
 
 const initialState: EnquiryActionState = { status: "idle", message: "" };
@@ -33,7 +34,7 @@ export function ContactForm({ email }: { email: string }) {
       <p aria-live="polite" role={state.status === "error" ? "alert" : "status"} className={state.status === "error" ? "text-sm text-red-800" : "text-sm text-muted"}>
         {state.message}
       </p>
-      <p className="text-sm text-muted">Or email us directly at <a className="underline underline-offset-4" href={`mailto:${email}`}>{email}</a>.</p>
+      <p className="text-sm text-muted">Or email us directly at <a className="underline underline-offset-4" href={`mailto:${email}`}><BreakAt text={email} /></a>.</p>
     </form>
   );
 }
