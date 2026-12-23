@@ -1,12 +1,5 @@
 {
   "skills": {
-    "cafe": {
-      "commit": "f631a09b4fcc0166f2e2c1a8c81906ef680c57e8",
-      "computedHash": "4a4834b38082c804678326cfa4fc556b8b0e55c0fe8dd039f937d8a2b5b05708",
-      "skillPath": "skills/cafe/SKILL.md",
-      "source": "bergside/awesome-design-skills",
-      "sourceType": "github"
-    },
     "design-taste-frontend": {
       "commit": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
       "computedHash": "885144af31d84c86a175239f5afed5a1873440fb5238efd2c8ea100b48f9d445",
