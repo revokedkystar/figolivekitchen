@@ -36,14 +36,16 @@ export function ScatterCards({ cards, children, className = "" }: { cards: Poste
             className="relative rotate-(--r) transition-[rotate,scale] duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] after:pointer-events-none after:absolute after:inset-0 after:rounded-2xl after:opacity-0 after:shadow-2xl after:transition-opacity after:duration-[600ms] hover:scale-103 hover:rotate-(--r-hover) hover:after:opacity-100 motion-reduce:transition-none"
           >
             <div className="relative overflow-hidden rounded-2xl bg-surface shadow-md" style={{ aspectRatio: c.aspectRatio }}>
-              <Image src={c.src} alt={c.alt ?? ""} fill sizes="(min-width: 1024px) 15vw, 30vw" className="object-cover" />
+              {/* The band is the hero, so its cards are above the fold: load them straight away */}
+              <Image src={c.src} alt={c.alt ?? ""} fill loading="eager" sizes="(min-width: 1024px) 15vw, 30vw" className="object-cover" />
             </div>
           </div>
         </div>
       ))}
       {children && (
-        // Below lg the copy joins the flow with room above and below, so the corner cards never sit over the text.
-        <div className="absolute inset-0 z-20 flex items-center justify-center px-6 *:pointer-events-auto max-lg:relative max-lg:min-h-svh max-lg:py-[42vw]">
+        // The copy sits in the flow so the band grows to fit it (nothing clipped on short screens). Below lg it gets
+        // extra room above and below, so the corner cards never sit over the text.
+        <div className="relative z-20 flex min-h-svh items-center justify-center px-6 py-20 *:pointer-events-auto max-lg:py-[50vw]">
           <div className="w-full max-w-[40vw] max-lg:max-w-full">{children}</div>
         </div>
       )}

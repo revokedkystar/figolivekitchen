@@ -2,12 +2,11 @@
 
 export const business = {
   name: "Fig & Olive Kitchen",
-  owners: "Mark and Tess",
   street: "The Cider Press Centre, Shinners Bridge",
   locality: "Dartington",
   region: "Devon",
   postcode: "TQ9 6TQ",
-  email: "figandolivekitchen@gmail.com",
+  email: "figandolivekitchendartington@gmail.com",
   instagram: "https://www.instagram.com/figandolivekitchendartington",
   facebook: "https://www.facebook.com/p/Fig-Olive-Kitchen-Dartington-61596116205806/",
 };
@@ -23,10 +22,11 @@ export const photos: { hero: string | null; about: string | null } = {
   about: "/img/owners.jpeg",
 };
 
-// Scattered poster cards (app/scatter-cards.tsx). [PLACEHOLDER] reusing café photos until the real posters
-// arrive: drop them in public/img/posters/ and change each src. Positions are % of the band (negative bleeds
-// off the edge); keep cards out of the middle 30%-70% of the width. width is vw on desktop (x1.7 below 1024px).
-// rotate in degrees; parallaxSpeed scales the scroll drift (sign sets direction); mobile: also shown below 1024px.
+// Poster cards framing the hero (app/scatter-cards.tsx). [PLACEHOLDER] café photos until the real posters arrive:
+// drop them in public/img/posters/ and change each src. Positions are % of the band; width is vw on desktop
+// (x1.7 below 1024px). Layout rule: two columns per side inside the outer 27% (left/right 3 and 16, width 10), so
+// cards never touch each other or the text column (30%-70%), and no negative offsets, so nothing is cut off.
+// Cards in one column share a parallaxSpeed so they drift together. mobile: also shown below 1024px.
 export type PosterCard = {
   src: string;
   alt?: string; // decorative by default
@@ -39,23 +39,36 @@ export type PosterCard = {
   mobile?: boolean;
 };
 export const posters: PosterCard[] = [
-  { src: "/img/img10.jpeg", width: 15, aspectRatio: "3/4", position: { top: -6, left: -3 }, rotate: -8, parallaxSpeed: 1.2, zIndex: 1, mobile: true },
+  // Original overlapping scatter; the top-row cards start just below the header (top >= 3) so none is cut by it.
+  { src: "/img/img10.jpeg", width: 15, aspectRatio: "3/4", position: { top: 3, left: -3 }, rotate: -8, parallaxSpeed: 1.2, zIndex: 1, mobile: true },
   { src: "/img/halloumi-toast.jpeg", width: 13, aspectRatio: "3/4", position: { top: 30, left: 3 }, rotate: 6, parallaxSpeed: -0.8, zIndex: 2 },
   { src: "/img/cafe-counter.jpeg", width: 10, aspectRatio: "3/4", position: { top: 8, left: 17 }, rotate: 4, parallaxSpeed: 0.6, zIndex: 1 },
   { src: "/img/img12.jpeg", width: 14, aspectRatio: "3/4", position: { bottom: -4, left: 2 }, rotate: -5, parallaxSpeed: 0.9, zIndex: 1, mobile: true },
-  { src: "/img/im4.jpeg", width: 11, aspectRatio: "1/1", position: { bottom: 10, left: 12 }, rotate: 9, parallaxSpeed: -0.5, zIndex: 2, mobile: true },
-  { src: "/img/halloumi-window.jpeg", width: 14, aspectRatio: "3/4", position: { top: -4, right: 4 }, rotate: 7, parallaxSpeed: -1, zIndex: 1, mobile: true },
+  { src: "/img/im4.jpeg", width: 11, aspectRatio: "1/1", position: { bottom: 10, left: 12 }, rotate: 9, parallaxSpeed: -0.5, zIndex: 2 }, // hidden on phones: it sat on the buttons
+  { src: "/img/halloumi-window.jpeg", width: 14, aspectRatio: "3/4", position: { top: 3, right: 4 }, rotate: 7, parallaxSpeed: -1, zIndex: 1, mobile: true },
   { src: "/img/img5.jpeg", width: 10, aspectRatio: "1/1", position: { top: 18, right: 18 }, rotate: -6, parallaxSpeed: 0.7, zIndex: 2 },
   { src: "/img/img7.jpeg", width: 15, aspectRatio: "3/4", position: { top: 38, right: -4 }, rotate: -11, parallaxSpeed: 1.1, zIndex: 1 },
   { src: "/img/img3.jpeg", width: 13, aspectRatio: "4/5", position: { bottom: -6, right: 6 }, rotate: 11, parallaxSpeed: -0.7, zIndex: 2, mobile: true },
   { src: "/img/img13.jpeg", width: 9, aspectRatio: "3/4", position: { bottom: 12, right: 20 }, rotate: -3, parallaxSpeed: 0.4, zIndex: 1 },
 ];
 
+const open = "8:30am – 4:00pm";
 export const hours: { days: string; time: string }[] = [
-  { days: "Monday to Friday", time: "[PLACEHOLDER - CONFIRM OPENING HOURS]" },
-  { days: "Saturday", time: "[PLACEHOLDER - CONFIRM OPENING HOURS]" },
-  { days: "Sunday", time: "[PLACEHOLDER - CONFIRM OPENING HOURS]" },
+  { days: "Monday", time: open },
+  { days: "Tuesday", time: "Closed" },
+  { days: "Wednesday", time: open },
+  { days: "Thursday", time: open },
+  { days: "Friday", time: open },
+  { days: "Saturday", time: open },
+  { days: "Sunday", time: open },
 ];
+// Same hours for search engines (schema.org); keep in step with `hours` above.
+export const openingHoursSpecification = {
+  "@type": "OpeningHoursSpecification",
+  dayOfWeek: ["Monday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+  opens: "08:30",
+  closes: "16:00",
+};
 
 // image: path under /public
 export type MenuItem = { name: string; price: string };
