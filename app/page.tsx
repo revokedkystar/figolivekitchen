@@ -367,8 +367,7 @@ export default function Home() {
       </Section>
 
       <Section id="visit" eyebrow="Visit" title="Find us at The Cider Press Centre">
-        {/* Two columns only from lg: at tablet width the contact panel and map were too narrow side by side */}
-        <div className="grid gap-10 lg:grid-cols-2">
+        <div className="grid gap-10 md:grid-cols-2">
           <div className="min-w-0 space-y-10">
             <div data-rise>
               <h3 className="font-display text-2xl">Address</h3>
@@ -402,35 +401,35 @@ export default function Home() {
                 ))}
               </dl>
             </div>
-            {/* Contact details and the enquiry form share one panel, styled like the review cards */}
-            <div data-rise className="space-y-10 rounded-3xl border border-border bg-white/60 p-6 shadow-[0_18px_40px_-24px_rgb(85_74_70/0.45)] md:p-10">
-              <div>
-                <h3 className="font-display text-2xl">Contact</h3>
-                <a
-                  href={`mailto:${business.email}`}
-                  aria-label={`Email ${business.name} at ${business.email}`}
-                  className="link-draw mt-2 block w-fit max-w-full break-words max-sm:text-sm"
-                >
-                  <BreakAt text={business.email} />
-                </a>
-                <a
-                  href={business.instagram}
-                  target="_blank"
-                  rel="noopener"
-                  aria-label="Instagram @figandolivekitchendartington (opens in a new tab)"
-                  className="link-draw block w-fit max-w-full break-words max-sm:text-sm"
-                >
-                  Instagram <BreakAt text="@figandolivekitchendartington" />
-                </a>
-              </div>
-              <div>
-                <h3 className="font-display text-2xl">Send us an enquiry</h3>
-                <p className="mt-2 text-muted">Questions about the café or a themed evening? Send us a message.</p>
-                <ContactForm email={business.email} />
-              </div>
-            </div>
           </div>
           <MapEmbed query={mapsQuery} />
+        </div>
+        {/* Contact details and the enquiry form share one full-width panel, styled like the review cards; side by side from lg */}
+        <div data-rise className="mt-10 grid gap-10 rounded-3xl border border-border bg-white/60 p-6 shadow-[0_18px_40px_-24px_rgb(85_74_70/0.45)] md:p-10 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:p-14">
+          <div className="min-w-0">
+            <h3 className="font-display text-2xl">Contact</h3>
+            <a
+              href={`mailto:${business.email}`}
+              aria-label={`Email ${business.name} at ${business.email}`}
+              className="link-draw mt-2 block w-fit max-w-full break-words max-sm:text-sm"
+            >
+              <BreakAt text={business.email} />
+            </a>
+            <a
+              href={business.instagram}
+              target="_blank"
+              rel="noopener"
+              aria-label="Instagram @figandolivekitchendartington (opens in a new tab)"
+              className="link-draw block w-fit max-w-full break-words max-sm:text-sm"
+            >
+              Instagram <BreakAt text="@figandolivekitchendartington" />
+            </a>
+          </div>
+          <div className="min-w-0">
+            <h3 className="font-display text-2xl">Send us an enquiry</h3>
+            <p className="mt-2 text-muted">Questions about the café or a themed evening? Send us a message.</p>
+            <ContactForm email={business.email} />
+          </div>
         </div>
       </Section>
       <Motion />

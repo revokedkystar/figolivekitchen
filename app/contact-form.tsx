@@ -11,7 +11,7 @@ export function ContactForm({ email }: { email: string }) {
   const [state, formAction, pending] = useActionState(submitEnquiry, initialState);
 
   return (
-    <form action={formAction} className="mt-6 max-w-xl space-y-5">
+    <form action={formAction} className="mt-6 space-y-5">
       <div>
         <label htmlFor="enquiry-name" className="font-display">Your name</label>
         <input id="enquiry-name" name="name" type="text" autoComplete="name" required minLength={2} maxLength={100} className={fieldClass} />

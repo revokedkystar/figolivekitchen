@@ -102,6 +102,13 @@ Utilities / shared classes:
 
 ## Completed
 
+- **Contact panel full width (2026-12-23):**
+  - **`app/page.tsx`:** the contact and enquiry panel has moved out of the Visit left column. It is now a full-width row below the address, hours and map grid. From `lg` it splits into two columns (`lg:grid-cols-[1fr_2fr]`), with contact details on the left and the form on the right; below `lg` it stacks. Its children have `min-w-0`.
+  - **Visit grid:** back to `md:grid-cols-2`. The panel no longer sits in that column, so the tablet layout is no longer cramped.
+  - **`app/contact-form.tsx`:** `max-w-xl` is removed from `<form>`, so the fields fill their column.
+  - **Verification:** `npx eslint app` 0, build 0. Screenshots checked at 1440, 768 and 390.
+  - **Lint:** `.agents/**` (locally installed agent skills) is added to `globalIgnores` in `eslint.config.mjs`. `npm run lint` exits 0.
+
 - **Menu gallery bento grid (2026-12-23):** `MenuCarousel` (the auto-scrolling `data-marquee data-carousel` row) is replaced by `MenuBento` in `app/page.tsx`.
   - **Layout:**
     - Desktop (`lg`): 4 columns × 3 rows of 15rem. Coffee is a 2×2 square, breakfast is wide, lunch is 1×1, cakes is tall, and themed nights spans the bottom row (3 columns).
